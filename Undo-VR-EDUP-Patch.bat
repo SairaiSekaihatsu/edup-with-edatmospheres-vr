@@ -1,12 +1,12 @@
 @echo off
 setlocal
 chcp 65001 >nul
-echo Removing ED Atmospheres VR + ED-UP Compatibility Patch and restoring original files...
+echo Running ED Atmospheres + EDHM + ED-UP Patch Uninstall / Restore...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0src\Uninstall-VR-EDUP-Patch.ps1" %*
 set "EXITCODE=%ERRORLEVEL%"
 echo.
 if not "%EXITCODE%"=="0" goto :fail
-echo [DONE] Original ED Atmospheres files have been restored.
+echo [DONE] Original mod state has been restored.
 goto :done
 
 :fail

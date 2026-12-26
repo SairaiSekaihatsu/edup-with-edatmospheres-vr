@@ -1,16 +1,23 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$script:PatchVersion = 'v4-edup'
-$script:OdysseyRel = 'Products\elite-dangerous-odyssey-64'
-$script:BackupFolderName = '_Backup_ED_Atmospheres_Original'
-$script:MetaFileName = 'vr_edup_patch_meta.json'
+$script:PatchVersion           = 'v5-edup-edhm'
+$script:OdysseyRel             = 'Products\elite-dangerous-odyssey-64'
+$script:BackupFolderStandalone = '_Backup_ED_Atmospheres_Original'
+$script:BackupFolderName       = $script:BackupFolderStandalone
+$script:BackupFolderEdhm       = '_Backup_ED_Atmospheres_EDHM_Original'
+$script:MetaFileName           = 'vr_edup_patch_meta.json'
+$script:JunctionStateFileName  = 'edhm_junction_state.json'
 
 # Known SHA-256 checksums (uppercase)
-$script:EdAtmoOrigDllSha256   = 'EFF3132EBD70C2B860EFA7F07FE5131F3E6746C7D355EF6C42A3CDF38E943488'
-$script:Edhm2dMigotoDllSha256 = 'E5DCDF58E381A3EC2CC4BE716BAF7C8079418D34EF6E01269332624A0025C100'
+$script:EdAtmoOrigDllSha256     = 'EFF3132EBD70C2B860EFA7F07FE5131F3E6746C7D355EF6C42A3CDF38E943488'
+$script:EdhmOrigDllSha256       = 'C229E1D93A751C58381A2AB424FB4F12D81772410BC33661EC8501806955DE3C'
+$script:Edhm2dMigotoDllSha256   = 'E5DCDF58E381A3EC2CC4BE716BAF7C8079418D34EF6E01269332624A0025C100'
+$script:StandaloneOrigIniSha256 = '32B69C2159D628E8A38ECB04330E5E3AD8565E59C264BC901DB80940FACFB074'
+$script:EdhmAtmoOrigIniSha256   = 'F28A0829B2FFB4E0A5245012D6831179121AE6FD9250BA2242622D1F0B4CE17C'
 
 # Surgical 6-byte chained-proxy patch in KillerTofu's 3Dmigoto-1.3.16 (d3d11.dll / d3d11_edhm.dll):
+# Identical binary across Standalone (2026.12.23.1) and EDHM Experimental (2026.12.23.2).
 # RVA 0x0708EA..0x0708FF (file offset 0x06FCEA..0x06FCFF) in DllMain:
 #   48 8D 0D 0F 1B 1E 00   lea  rcx, [rip+"d3d11.dll"]
 #   FF 15 29 AB 19 00      call qword ptr [GetModuleHandleA]
@@ -39,7 +46,7 @@ $script:HazeShaderNames = @(
     'CineLocalCurveHaze'
 )
 
-if (-not ('EdAtmoVrEdupNativeHelper' -as [type])) {
+if (-not ('EdAtmoVrEdupNativeHelperV5' -as [type])) {
     $HelperCSharp = @'
 using System;
 using System.Collections.Generic;
@@ -51,7 +58,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Win32.SafeHandles;
 
-public static class EdAtmoVrEdupNativeHelper
+public static class EdAtmoVrEdupNativeHelperV5
 {
     [Guid("8BA5FB08-5195-40e2-AC58-0D989C3A0102"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface ID3DBlob
@@ -80,6 +87,9 @@ public static class EdAtmoVrEdupNativeHelper
     private static extern bool CreateDirectoryW(string lpPathName, IntPtr lpSecurityAttributes);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool RemoveDirectoryW(string lpPathName);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool CopyFileW(string lpExistingFileName, string lpNewFileName, bool bFailIfExists);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -95,6 +105,7 @@ public static class EdAtmoVrEdupNativeHelper
 
     private const uint INVALID_FILE_ATTRIBUTES = 0xFFFFFFFFu;
     private const uint FILE_ATTRIBUTE_DIRECTORY = 0x10u;
+    private const uint FILE_ATTRIBUTE_REPARSE_POINT = 0x400u;
     private const uint GENERIC_READ = 0x80000000u;
     private const uint GENERIC_WRITE = 0x40000000u;
     private const uint FILE_SHARE_READ = 0x00000001u;
@@ -116,14 +127,58 @@ public static class EdAtmoVrEdupNativeHelper
 
     public static bool FileExists(string path)
     {
+        if (string.IsNullOrEmpty(path)) return false;
         uint attr = GetFileAttributesW(ToLongPath(path));
-        return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) == 0;
+        if (attr == INVALID_FILE_ATTRIBUTES)
+        {
+            int err = Marshal.GetLastWin32Error();
+            if (err == 5)
+            {
+                throw new Win32Exception(err, "Access denied when probing file: " + path);
+            }
+            return false;
+        }
+        return (attr & FILE_ATTRIBUTE_DIRECTORY) == 0;
     }
 
     public static bool DirectoryExists(string path)
     {
-        uint attr = GetFileAttributesW(ToLongPath(path));
-        return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) != 0;
+        if (string.IsNullOrEmpty(path)) return false;
+        string clean = path.TrimEnd('\\', '/');
+        if (clean.EndsWith(":")) clean += "\\";
+        uint attr = GetFileAttributesW(ToLongPath(clean));
+        if (attr == INVALID_FILE_ATTRIBUTES)
+        {
+            int err = Marshal.GetLastWin32Error();
+            if (err == 5)
+            {
+                throw new Win32Exception(err, "Access denied when probing directory: " + clean);
+            }
+            return false;
+        }
+        return (attr & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    }
+
+    public static bool IsReparsePoint(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return false;
+        string clean = path.TrimEnd('\\', '/');
+        uint attr = GetFileAttributesW(ToLongPath(clean));
+        return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
+    }
+
+    public static void RemoveReparseDirectoryOnly(string path)
+    {
+        if (string.IsNullOrEmpty(path)) throw new ArgumentNullException("path");
+        string clean = path.TrimEnd('\\', '/');
+        if (!IsReparsePoint(clean))
+        {
+            throw new InvalidOperationException("Safety guard: directory is not a reparse point/junction: " + clean);
+        }
+        if (!RemoveDirectoryW(ToLongPath(clean)))
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Failed to unlink directory junction/reparse point: " + clean);
+        }
     }
 
     public static void EnsureDirectory(string dirPath)
@@ -271,6 +326,16 @@ function Assert-EliteNotRunning {
     }
 }
 
+function Assert-ModManagersClosed {
+    foreach ($Pattern in @('EDHM_UI*', 'ED Atmospheres*Setup*')) {
+        $Procs = @(Get-Process -Name $Pattern -ErrorAction SilentlyContinue)
+        if ($Procs.Count -gt 0) {
+            $Names = ($Procs | Select-Object -ExpandProperty ProcessName -Unique) -join ', '
+            throw "Mod tool '$Names' is currently open. Please close EDHM UI and ED Atmospheres Setup before running this script."
+        }
+    }
+}
+
 function Test-ByteSliceEquals {
     param(
         [byte[]]$Buffer,
@@ -288,13 +353,339 @@ function Test-ByteSliceEquals {
     return $true
 }
 
+function Test-IsEdhmD3dxIniText {
+    param([string]$IniText)
+    if ([string]::IsNullOrWhiteSpace($IniText)) { return $false }
+    return (
+        ($IniText -match '(?im)^[ \t]*include_recursive[ \t]*=[ \t]*EDHM-ini[/\\]3rdPartyMods\b') -and
+        ($IniText -match '(?im)^[ \t]*override_directory[ \t]*=[ \t]*ShaderFixes\b')
+    )
+}
+
+function Get-EliteModFlavorState {
+    param([string]$EliteRoot)
+
+    $OdysseyDir  = Join-Path $EliteRoot $script:OdysseyRel
+    $D3dxPath    = Join-Path $OdysseyDir 'd3dx.ini'
+    $AtmoIniPath = Join-Path $OdysseyDir 'EDHM-ini\3rdPartyMods\Atmospheres.ini'
+    $BeadsPath   = Join-Path $OdysseyDir 'CanopyRainV1\beads.hlsl'
+    $EdhmIniDir  = Join-Path $OdysseyDir 'EDHM-ini'
+    $ShaderFixes = Join-Path $OdysseyDir 'ShaderFixes'
+
+    $HasD3dx = [EdAtmoVrEdupNativeHelperV5]::FileExists($D3dxPath)
+    if (-not $HasD3dx) {
+        return [PSCustomObject]@{
+            Flavor             = 'MissingMods'
+            IsEdhmD3dx         = $false
+            HasAtmospheresIni  = $false
+            HasAtmosphereHlsl  = $false
+            HasEdhmJunctions   = $false
+        }
+    }
+
+    $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $D3dxText  = $Utf8NoBom.GetString([EdAtmoVrEdupNativeHelperV5]::ReadAllBytesLong($D3dxPath))
+    $IsEdhm    = Test-IsEdhmD3dxIniText -IniText $D3dxText
+    $HasAtmoIni  = [EdAtmoVrEdupNativeHelperV5]::FileExists($AtmoIniPath)
+    $HasAtmoHlsl = [EdAtmoVrEdupNativeHelperV5]::FileExists($BeadsPath)
+    $HasJunctions = ([EdAtmoVrEdupNativeHelperV5]::IsReparsePoint($EdhmIniDir)) -or
+                    ([EdAtmoVrEdupNativeHelperV5]::IsReparsePoint($ShaderFixes))
+
+    if ($IsEdhm) {
+        if ($HasAtmoIni) {
+            return [PSCustomObject]@{
+                Flavor            = 'EdhmStage2'
+                IsEdhmD3dx        = $true
+                HasAtmospheresIni = $true
+                HasAtmosphereHlsl = $HasAtmoHlsl
+                HasEdhmJunctions  = $HasJunctions
+            }
+        }
+        return [PSCustomObject]@{
+            Flavor            = 'EdhmStage1'
+            IsEdhmD3dx        = $true
+            HasAtmospheresIni = $false
+            HasAtmosphereHlsl = $HasAtmoHlsl
+            HasEdhmJunctions  = $HasJunctions
+        }
+    }
+
+    if ($HasAtmoHlsl) {
+        return [PSCustomObject]@{
+            Flavor            = 'Standalone'
+            IsEdhmD3dx        = $false
+            HasAtmospheresIni = $false
+            HasAtmosphereHlsl = $true
+            HasEdhmJunctions  = $false
+        }
+    }
+
+    return [PSCustomObject]@{
+        Flavor            = 'MissingMods'
+        IsEdhmD3dx        = $false
+        HasAtmospheresIni = $false
+        HasAtmosphereHlsl = $false
+        HasEdhmJunctions  = $HasJunctions
+    }
+}
+
+function Get-ReparseTargetPath {
+    param([string]$LinkPath)
+
+    $CleanLink = $LinkPath.TrimEnd('\', '/')
+    $Item = Get-Item -LiteralPath $CleanLink -Force -ErrorAction Stop
+    $RawTargets = @($Item.Target)
+    if ($RawTargets.Count -eq 0 -or [string]::IsNullOrWhiteSpace([string]$RawTargets[0])) {
+        throw "Could not resolve target path for NTFS junction/symlink: $CleanLink"
+    }
+    $Target = ([string]$RawTargets[0]).Trim()
+    if ($Target.StartsWith('\??\')) {
+        $Target = $Target.Substring(4)
+    }
+    if (-not [System.IO.Path]::IsPathRooted($Target)) {
+        $Parent = Split-Path $CleanLink -Parent
+        $Target = [System.IO.Path]::GetFullPath((Join-Path $Parent $Target))
+    }
+    return $Target.TrimEnd('\', '/')
+}
+
+function Copy-DirectoryTreeVerified {
+    param(
+        [string]$SourceDir,
+        [string]$DestDir
+    )
+    [EdAtmoVrEdupNativeHelperV5]::EnsureDirectory($DestDir)
+
+    $SubDirs = @(Get-ChildItem -LiteralPath $SourceDir -Directory -Force -Recurse -ErrorAction Stop)
+    foreach ($Sd in $SubDirs) {
+        $RelSub = $Sd.FullName.Substring($SourceDir.TrimEnd('\', '/').Length).TrimStart('\', '/')
+        $DstSub = Join-Path $DestDir $RelSub
+        [EdAtmoVrEdupNativeHelperV5]::EnsureDirectory($DstSub)
+    }
+
+    $Files = @(Get-ChildItem -LiteralPath $SourceDir -File -Force -Recurse -ErrorAction Stop)
+    $CopiedCount = 0
+    foreach ($F in $Files) {
+        $RelFile = $F.FullName.Substring($SourceDir.TrimEnd('\', '/').Length).TrimStart('\', '/')
+        $DstFile = Join-Path $DestDir $RelFile
+        [EdAtmoVrEdupNativeHelperV5]::CopyFileOverwrite($F.FullName, $DstFile)
+        $SrcSha = [EdAtmoVrEdupNativeHelperV5]::ComputeSha256($F.FullName)
+        $DstSha = [EdAtmoVrEdupNativeHelperV5]::ComputeSha256($DstFile)
+        if ($SrcSha -ne $DstSha) {
+            throw "SHA-256 verification failed while copying '$($F.FullName)' to '$DstFile' ($SrcSha != $DstSha)."
+        }
+        $CopiedCount++
+    }
+    return $CopiedCount
+}
+
+function Convert-EdhmJunctionsToPhysical {
+    param(
+        [string]$OdysseyDir,
+        [string]$EdhmBackupDir,
+        [switch]$RemoveSyncedAtmospheresIniFromTarget
+    )
+
+    Assert-ModManagersClosed
+
+    $StatePath  = Join-Path $EdhmBackupDir $script:JunctionStateFileName
+    $Utf8NoBom  = New-Object System.Text.UTF8Encoding($false)
+    $ExistingRecords = @{}
+
+    if ([EdAtmoVrEdupNativeHelperV5]::FileExists($StatePath)) {
+        $ExistingJson = $Utf8NoBom.GetString([EdAtmoVrEdupNativeHelperV5]::ReadAllBytesLong($StatePath)) | ConvertFrom-Json
+        foreach ($Rec in @($ExistingJson.Junctions)) {
+            if ($Rec -and $Rec.FolderName) {
+                $ExistingRecords[$Rec.FolderName] = $Rec
+            }
+        }
+    }
+
+    $ConvertedNow = 0
+    $AlreadyPhysical = 0
+
+    foreach ($FolderName in @('EDHM-ini', 'ShaderFixes')) {
+        $FolderPath = Join-Path $OdysseyDir $FolderName
+        if (-not [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($FolderPath)) {
+            throw "Required EDHM directory is missing: $FolderPath`nPlease verify your EDHM Odyssey 23.00 installation."
+        }
+
+        if ([EdAtmoVrEdupNativeHelperV5]::IsReparsePoint($FolderPath)) {
+            $Item = Get-Item -LiteralPath $FolderPath -Force
+            $TargetDir = Get-ReparseTargetPath -LinkPath $FolderPath
+            if (-not [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($TargetDir)) {
+                throw "NTFS link '$FolderPath' points to a missing target directory: '$TargetDir'."
+            }
+
+            $StagingDir = Join-Path $OdysseyDir "$FolderName.__edhm_stage_tmp"
+            if ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists($StagingDir)) {
+                Remove-Item -LiteralPath $StagingDir -Recurse -Force
+            }
+
+            try {
+                $FileCount = Copy-DirectoryTreeVerified -SourceDir $TargetDir -DestDir $StagingDir
+            } catch {
+                if ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists($StagingDir)) {
+                    Remove-Item -LiteralPath $StagingDir -Recurse -Force -ErrorAction SilentlyContinue
+                }
+                throw
+            }
+
+            $ExistingRecords[$FolderName] = [ordered]@{
+                FolderName = $FolderName
+                TargetPath = $TargetDir
+                LinkType   = if ($Item.LinkType) { [string]$Item.LinkType } else { 'Junction' }
+            }
+
+            # Persist junction state BEFORE unlinking so recovery information is always safely on disk
+            $StateObj = [ordered]@{
+                SchemaVersion = 1
+                RecordedUtc   = [DateTime]::UtcNow.ToString('o')
+                OdysseyDir    = $OdysseyDir
+                Junctions     = @($ExistingRecords.Values)
+            }
+            $StateJson = ($StateObj | ConvertTo-Json -Depth 4) + "`n"
+            [EdAtmoVrEdupNativeHelperV5]::WriteAllBytesLong($StatePath, $Utf8NoBom.GetBytes($StateJson))
+
+            # Unlink ONLY the junction reparse point (target EDHM_UI directory remains 100% untouched)
+            [EdAtmoVrEdupNativeHelperV5]::RemoveReparseDirectoryOnly($FolderPath)
+            [System.IO.Directory]::Move($StagingDir, $FolderPath)
+
+            if (-not [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($FolderPath) -or [EdAtmoVrEdupNativeHelperV5]::IsReparsePoint($FolderPath)) {
+                throw "Post-materialization check failed for '$FolderPath'."
+            }
+
+            if ($RemoveSyncedAtmospheresIniFromTarget -and $FolderName -ieq 'EDHM-ini') {
+                $SyncedAtmoIni = Join-Path $TargetDir '3rdPartyMods\Atmospheres.ini'
+                if ([EdAtmoVrEdupNativeHelperV5]::FileExists($SyncedAtmoIni)) {
+                    Remove-Item -LiteralPath $SyncedAtmoIni -Force
+                }
+            }
+
+            Write-Host "      [OK] Materialized '$FolderName' into physical directory ($FileCount files copied; EDHM_UI target '$TargetDir' kept intact)." -ForegroundColor Green
+            $ConvertedNow++
+        } else {
+            $AlreadyPhysical++
+            if ($ExistingRecords.ContainsKey($FolderName)) {
+                Write-Host "      [OK] '$FolderName' is already a physical directory (original EDHM_UI junction target '$($ExistingRecords[$FolderName].TargetPath)' preserved)." -ForegroundColor Green
+            } else {
+                Write-Host "      [OK] '$FolderName' is already a physical directory (no NTFS link workaround required)." -ForegroundColor Green
+            }
+        }
+    }
+
+    return [PSCustomObject]@{
+        ConvertedCount       = $ConvertedNow
+        AlreadyPhysicalCount = $AlreadyPhysical
+        HasRecordedJunctions = ($ExistingRecords.Count -gt 0)
+        StateFilePath        = $StatePath
+    }
+}
+
+function Restore-EdhmJunctionsWithSyncedAddons {
+    param(
+        [string]$OdysseyDir,
+        [string]$EdhmBackupDir
+    )
+
+    Assert-ModManagersClosed
+
+    $StatePath = Join-Path $EdhmBackupDir $script:JunctionStateFileName
+    if (-not [EdAtmoVrEdupNativeHelperV5]::FileExists($StatePath)) {
+        Write-Host "      [OK] No EDHM_UI junctions were recorded on this system (physical EDHM directories retained)." -ForegroundColor Green
+        return
+    }
+
+    $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $StateObj  = $Utf8NoBom.GetString([EdAtmoVrEdupNativeHelperV5]::ReadAllBytesLong($StatePath)) | ConvertFrom-Json
+
+    foreach ($Rec in @($StateObj.Junctions)) {
+        if (-not $Rec -or -not $Rec.FolderName -or -not $Rec.TargetPath) { continue }
+        $FolderName = [string]$Rec.FolderName
+        $TargetDir  = ([string]$Rec.TargetPath).TrimEnd('\', '/')
+        $LinkPath   = Join-Path $OdysseyDir $FolderName
+
+        if (-not [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($TargetDir)) {
+            Write-Host "      [WARNING] Original EDHM_UI target '$TargetDir' no longer exists; keeping physical '$FolderName' directory." -ForegroundColor Yellow
+            continue
+        }
+
+        if ([EdAtmoVrEdupNativeHelperV5]::IsReparsePoint($LinkPath)) {
+            Write-Host "      [OK] EDHM_UI NTFS junction already active: $FolderName -> $TargetDir" -ForegroundColor Green
+            continue
+        }
+
+        if ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists($LinkPath)) {
+            # Sync 3rdPartyMods (specifically Atmospheres.ini) into EDHM_UI's master directory before re-linking
+            if ($FolderName -ieq 'EDHM-ini') {
+                $Src3rd = Join-Path $LinkPath '3rdPartyMods'
+                $Dst3rd = Join-Path $TargetDir '3rdPartyMods'
+                if ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists($Src3rd)) {
+                    $SyncedCount = Copy-DirectoryTreeVerified -SourceDir $Src3rd -DestDir $Dst3rd
+                    Write-Host "      [OK] Synced $SyncedCount add-on file(s) into EDHM_UI 3rdPartyMods ('$Dst3rd')." -ForegroundColor Green
+                }
+            }
+
+            $HoldPath = Join-Path $OdysseyDir "$FolderName.__edhm_relink_tmp"
+            if ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists($HoldPath)) {
+                Remove-Item -LiteralPath $HoldPath -Recurse -Force
+            }
+            [System.IO.Directory]::Move($LinkPath, $HoldPath)
+        } else {
+            $HoldPath = $null
+        }
+
+        try {
+            $CmdArgs = "/d /c `"mklink /J `"$LinkPath`" `"$TargetDir`" >nul 2>&1`""
+            $Proc = Start-Process -FilePath 'cmd.exe' -ArgumentList $CmdArgs -NoNewWindow -Wait -PassThru
+            if ($Proc.ExitCode -ne 0 -or -not [EdAtmoVrEdupNativeHelperV5]::IsReparsePoint($LinkPath)) {
+                throw "mklink /J exited with code $($Proc.ExitCode) for '$LinkPath' -> '$TargetDir'."
+            }
+            if ($FolderName -ieq 'EDHM-ini') {
+                $CheckAtmo = Join-Path $LinkPath '3rdPartyMods\Atmospheres.ini'
+                $SrcAtmo   = if ($HoldPath) { Join-Path $HoldPath '3rdPartyMods\Atmospheres.ini' } else { '' }
+                if ($SrcAtmo -and [EdAtmoVrEdupNativeHelperV5]::FileExists($SrcAtmo) -and -not [EdAtmoVrEdupNativeHelperV5]::FileExists($CheckAtmo)) {
+                    throw "Atmospheres.ini was not accessible through restored junction '$LinkPath'."
+                }
+            }
+            if ($HoldPath -and [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($HoldPath)) {
+                Remove-Item -LiteralPath $HoldPath -Recurse -Force
+            }
+            Write-Host "      [OK] Restored EDHM_UI live NTFS junction: $FolderName -> $TargetDir" -ForegroundColor Green
+        } catch {
+            if ([EdAtmoVrEdupNativeHelperV5]::IsReparsePoint($LinkPath)) {
+                [EdAtmoVrEdupNativeHelperV5]::RemoveReparseDirectoryOnly($LinkPath)
+            }
+            if ($HoldPath -and [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($HoldPath) -and -not [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($LinkPath)) {
+                [System.IO.Directory]::Move($HoldPath, $LinkPath)
+            }
+            throw "Failed to restore NTFS junction '$FolderName' -> '$TargetDir': $($_.Exception.Message)"
+        }
+    }
+}
+
 function Get-ManagedDeltaMappings {
-    $List = @(
-        @{
+    param(
+        [ValidateSet('Standalone', 'Edhm')]
+        [string]$Mode = 'Standalone'
+    )
+
+    $List = @()
+    if ($Mode -eq 'Edhm') {
+        $List += @{
+            RelPath  = "$script:OdysseyRel\EDHM-ini\3rdPartyMods\Atmospheres.ini"
+            DeltaRel = 'EDHM\Atmospheres.ini.delta.json'
+            Label    = "$script:OdysseyRel\EDHM-ini\3rdPartyMods\Atmospheres.ini ($script:PatchVersion)"
+        }
+    } else {
+        $List += @{
             RelPath  = "$script:OdysseyRel\d3dx.ini"
             DeltaRel = 'd3dx.ini.delta.json'
             Label    = "$script:OdysseyRel\d3dx.ini ($script:PatchVersion)"
-        },
+        }
+    }
+
+    $List += @(
         @{
             RelPath  = "$script:OdysseyRel\ModVersions\VersionSwitch\d5a870699d9c4453\WeatherV1\camera-motion-ps.hlsl"
             DeltaRel = 'WeatherV1\camera-motion-ps.hlsl.delta.json'
@@ -321,13 +712,41 @@ function Get-ManagedDeltaMappings {
     return $List
 }
 
+function Get-ManagedAtmosphereShaderFiles {
+    param(
+        [ValidateSet('Standalone', 'Edhm')]
+        [string]$Mode = 'Standalone'
+    )
+
+    $PrimaryIni = if ($Mode -eq 'Edhm') {
+        "$script:OdysseyRel\EDHM-ini\3rdPartyMods\Atmospheres.ini"
+    } else {
+        "$script:OdysseyRel\d3dx.ini"
+    }
+
+    $List = @(
+        $PrimaryIni,
+        "$script:OdysseyRel\ModVersions\VersionSwitch\d5a870699d9c4453\WeatherV1\camera-motion-ps.hlsl",
+        "$script:OdysseyRel\ModVersions\VersionSwitch\d5a870699d9c4453\WeatherV1\camera-motion-ps.ps_5_0.8000.bin",
+        "$script:OdysseyRel\CanopyRainV1\beads.hlsl",
+        "$script:OdysseyRel\CanopyRainV1\beads.cs_5_0.8000.bin",
+        "$script:OdysseyRel\CanopyRainV1\glass.hlsl",
+        "$script:OdysseyRel\CanopyRainV1\glass.ps_5_0.8000.bin"
+    )
+    foreach ($Hz in $script:HazeShaderNames) {
+        $List += "$script:OdysseyRel\VerticalCloudV1\$Hz.hlsl"
+        $List += "$script:OdysseyRel\VerticalCloudV1\$Hz.ps_5_0.8000.bin"
+    }
+    return $List
+}
+
 function Read-DeltaPatchSpec {
     param([string]$DeltaFilePath)
-    if (-not [EdAtmoVrEdupNativeHelper]::FileExists($DeltaFilePath)) {
+    if (-not [EdAtmoVrEdupNativeHelperV5]::FileExists($DeltaFilePath)) {
         throw "Delta patch file is missing from package: $DeltaFilePath"
     }
     $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $RawJson = $Utf8NoBom.GetString([EdAtmoVrEdupNativeHelper]::ReadAllBytesLong($DeltaFilePath))
+    $RawJson = $Utf8NoBom.GetString([EdAtmoVrEdupNativeHelperV5]::ReadAllBytesLong($DeltaFilePath))
     return ($RawJson | ConvertFrom-Json)
 }
 
@@ -337,11 +756,11 @@ function Invoke-LineDeltaPatch {
         [PSCustomObject]$DeltaSpec,
         [string]$Label
     )
-    $ActualOrigSha = [EdAtmoVrEdupNativeHelper]::ComputeSha256Bytes($OrigBytes)
+    $ActualOrigSha = [EdAtmoVrEdupNativeHelperV5]::ComputeSha256Bytes($OrigBytes)
     if ($ActualOrigSha -ne $DeltaSpec.OriginalSha256) {
         throw ("SHA-256 mismatch on original file for '$Label':`n" +
                "  Found   : $ActualOrigSha`n" +
-               "  Expected: $($DeltaSpec.OriginalSha256) (ED Atmospheres 2026.12.23.1)")
+               "  Expected: $($DeltaSpec.OriginalSha256)")
     }
 
     $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
@@ -375,7 +794,7 @@ function Invoke-LineDeltaPatch {
         for ($i = $StartIdx; $i -lt ($StartIdx + $DelCount); $i++) {
             [void]$SliceSb.Append($OrigLines[$i])
         }
-        $SliceSha16 = [EdAtmoVrEdupNativeHelper]::ComputeSha256Bytes($Utf8NoBom.GetBytes($SliceSb.ToString())).Substring(0, 16)
+        $SliceSha16 = [EdAtmoVrEdupNativeHelperV5]::ComputeSha256Bytes($Utf8NoBom.GetBytes($SliceSb.ToString())).Substring(0, 16)
         if ($SliceSha16 -ne $Hunk.OrigSliceGuard) {
             throw "Hunk guard check failed at line $StartIdx in '$Label' ($SliceSha16 != $($Hunk.OrigSliceGuard))."
         }
@@ -395,7 +814,7 @@ function Invoke-LineDeltaPatch {
     }
 
     $OutBytes = $Utf8NoBom.GetBytes($OutSb.ToString())
-    $ActualPatchedSha = [EdAtmoVrEdupNativeHelper]::ComputeSha256Bytes($OutBytes)
+    $ActualPatchedSha = [EdAtmoVrEdupNativeHelperV5]::ComputeSha256Bytes($OutBytes)
     if ($ActualPatchedSha -ne $DeltaSpec.PatchedSha256) {
         throw ("Internal SHA-256 verification failed after delta patch for '$Label':`n" +
                "  Generated: $ActualPatchedSha`n" +
@@ -405,28 +824,11 @@ function Invoke-LineDeltaPatch {
     return ,$OutBytes
 }
 
-function Get-ManagedAtmosphereShaderFiles {
-    $List = @(
-        "$script:OdysseyRel\d3dx.ini",
-        "$script:OdysseyRel\ModVersions\VersionSwitch\d5a870699d9c4453\WeatherV1\camera-motion-ps.hlsl",
-        "$script:OdysseyRel\ModVersions\VersionSwitch\d5a870699d9c4453\WeatherV1\camera-motion-ps.ps_5_0.8000.bin",
-        "$script:OdysseyRel\CanopyRainV1\beads.hlsl",
-        "$script:OdysseyRel\CanopyRainV1\beads.cs_5_0.8000.bin",
-        "$script:OdysseyRel\CanopyRainV1\glass.hlsl",
-        "$script:OdysseyRel\CanopyRainV1\glass.ps_5_0.8000.bin"
-    )
-    foreach ($Hz in $script:HazeShaderNames) {
-        $List += "$script:OdysseyRel\VerticalCloudV1\$Hz.hlsl"
-        $List += "$script:OdysseyRel\VerticalCloudV1\$Hz.ps_5_0.8000.bin"
-    }
-    return $List
-}
-
 function Test-IsValidEliteInstallRoot {
     param([string]$Candidate)
     if ([string]::IsNullOrWhiteSpace($Candidate)) { return $false }
     $ExePath = Join-Path $Candidate "$script:OdysseyRel\EliteDangerous64.exe"
-    return [EdAtmoVrEdupNativeHelper]::FileExists($ExePath)
+    return [EdAtmoVrEdupNativeHelperV5]::FileExists($ExePath)
 }
 
 function Normalize-EliteCandidatePath {
@@ -460,6 +862,12 @@ function Add-UniqueValidGameRoot {
     $List.Add($Norm)
 }
 
+function Test-HasAnyPatchBackup {
+    param([string]$GameRoot)
+    return ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists((Join-Path $GameRoot $script:BackupFolderEdhm))) -or
+           ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists((Join-Path $GameRoot $script:BackupFolderStandalone)))
+}
+
 function Resolve-EliteInstallRoot {
     param(
         [string]$InputPath,
@@ -470,7 +878,7 @@ function Resolve-EliteInstallRoot {
     # 1. Explicit -GamePath argument
     if (-not [string]::IsNullOrWhiteSpace($InputPath)) {
         $Candidate = Normalize-EliteCandidatePath -RawPath $InputPath
-        if (-not [EdAtmoVrEdupNativeHelper]::DirectoryExists($Candidate)) {
+        if (-not [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($Candidate)) {
             throw "The specified GamePath does not exist: $Candidate"
         }
         if (-not (Test-IsValidEliteInstallRoot -Candidate $Candidate)) {
@@ -479,23 +887,22 @@ function Resolve-EliteInstallRoot {
         if ($ForUninstall) {
             return $Candidate
         }
-        if ([EdAtmoVrEdupNativeHelper]::FileExists((Join-Path $Candidate "$script:OdysseyRel\d3dx.ini"))) {
+        if ([EdAtmoVrEdupNativeHelperV5]::FileExists((Join-Path $Candidate "$script:OdysseyRel\d3dx.ini"))) {
             return $Candidate
         }
-        throw "Found Elite Dangerous at '$Candidate', but '$script:OdysseyRel\d3dx.ini' is missing. Please install ED Atmospheres (2026.12.23.1) first."
+        throw "Found Elite Dangerous at '$Candidate', but '$script:OdysseyRel\d3dx.ini' is missing. Please install EDHM Odyssey 23.00 (for the EDHM workflow) or ED Atmospheres 2026.12.23.1 (for the Standalone workflow) first."
     }
 
     # 2. Check if the patch folder itself was placed directly inside the Elite Dangerous directory
-    #    (Requires EliteDangerous64.exe so stray 'Products\...\d3dx.ini' folders are never mistaken for the game!)
     foreach ($LocalCand in @($PackageRootDir, (Split-Path $PackageRootDir -Parent))) {
         $NormLocal = Normalize-EliteCandidatePath -RawPath $LocalCand
         if (-not [string]::IsNullOrWhiteSpace($NormLocal) -and (Test-IsValidEliteInstallRoot -Candidate $NormLocal)) {
             if ($ForUninstall) {
-                if ([EdAtmoVrEdupNativeHelper]::DirectoryExists((Join-Path $NormLocal $script:BackupFolderName))) {
+                if (Test-HasAnyPatchBackup -GameRoot $NormLocal) {
                     return $NormLocal
                 }
             } else {
-                if ([EdAtmoVrEdupNativeHelper]::FileExists((Join-Path $NormLocal "$script:OdysseyRel\d3dx.ini"))) {
+                if ([EdAtmoVrEdupNativeHelperV5]::FileExists((Join-Path $NormLocal "$script:OdysseyRel\d3dx.ini"))) {
                     return $NormLocal
                 }
             }
@@ -522,7 +929,7 @@ function Resolve-EliteInstallRoot {
     foreach ($Sp in ($SteamPaths | Select-Object -Unique)) {
         Add-UniqueValidGameRoot -List $AllValidGames -Candidate (Join-Path $Sp 'steamapps\common\Elite Dangerous')
         $Vdf = Join-Path $Sp 'steamapps\libraryfolders.vdf'
-        if ([EdAtmoVrEdupNativeHelper]::FileExists($Vdf)) {
+        if ([EdAtmoVrEdupNativeHelperV5]::FileExists($Vdf)) {
             try {
                 foreach ($Line in [System.IO.File]::ReadAllLines($Vdf)) {
                     if ($Line -match '"path"\s+"([^"]+)"') {
@@ -534,7 +941,6 @@ function Resolve-EliteInstallRoot {
         }
     }
 
-    # Standalone Frontier Launcher default %LOCALAPPDATA%\Frontier_Developments
     foreach ($CandApp in @(
         $env:LOCALAPPDATA,
         [Environment]::GetFolderPath('LocalApplicationData'),
@@ -568,11 +974,11 @@ function Resolve-EliteInstallRoot {
     $MatchingGames = New-Object System.Collections.Generic.List[string]
     foreach ($GameRoot in $AllValidGames) {
         if ($ForUninstall) {
-            if ([EdAtmoVrEdupNativeHelper]::DirectoryExists((Join-Path $GameRoot $script:BackupFolderName))) {
+            if (Test-HasAnyPatchBackup -GameRoot $GameRoot) {
                 $MatchingGames.Add($GameRoot)
             }
         } else {
-            if ([EdAtmoVrEdupNativeHelper]::FileExists((Join-Path $GameRoot "$script:OdysseyRel\d3dx.ini"))) {
+            if ([EdAtmoVrEdupNativeHelperV5]::FileExists((Join-Path $GameRoot "$script:OdysseyRel\d3dx.ini"))) {
                 $MatchingGames.Add($GameRoot)
             }
         }
@@ -587,13 +993,13 @@ function Resolve-EliteInstallRoot {
     }
 
     if (-not $ForUninstall -and $AllValidGames.Count -eq 1) {
-        throw "Found Elite Dangerous at '$($AllValidGames[0])', but ED Atmospheres (2026.12.23.1) is not installed there yet ('$script:OdysseyRel\d3dx.ini' is missing). Please install ED Atmospheres first!"
+        throw "Found Elite Dangerous at '$($AllValidGames[0])', but neither EDHM Odyssey 23.00 nor ED Atmospheres 2026.12.23.1 is installed there yet ('$script:OdysseyRel\d3dx.ini' is missing)."
     }
 
     if ($ForUninstall) {
-        throw "No Elite Dangerous installation with backup folder '$script:BackupFolderName' was found. Please pass -GamePath `"C:\Path\to\Elite Dangerous`"."
+        throw "No Elite Dangerous installation with a patch backup directory ('$script:BackupFolderEdhm' or '$script:BackupFolderStandalone') was found. Please pass -GamePath `"C:\Path\to\Elite Dangerous`"."
     }
-    throw "Could not automatically locate Elite Dangerous (with ED Atmospheres installed). Please install ED Atmospheres 2026.12.23.1 first or pass -GamePath `"C:\Path\to\Elite Dangerous`"."
+    throw "Could not automatically locate Elite Dangerous (with EDHM or ED Atmospheres installed). Please install EDHM Odyssey 23.00 or ED Atmospheres 2026.12.23.1 first, or pass -GamePath `"C:\Path\to\Elite Dangerous`"."
 }
 
 function ConvertTo-EdupSourceSlug {
@@ -619,7 +1025,7 @@ function Resolve-EdupMirrorDirectory {
         [Environment]::GetFolderPath('LocalApplicationData'),
         $(if ($env:USERPROFILE) { Join-Path $env:USERPROFILE 'AppData\Local' } else { '' })
     )) {
-        if (-not [string]::IsNullOrWhiteSpace($CandApp) -and [EdAtmoVrEdupNativeHelper]::DirectoryExists($CandApp)) {
+        if (-not [string]::IsNullOrWhiteSpace($CandApp) -and [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($CandApp)) {
             $LocalAppData = $CandApp
             break
         }
@@ -640,34 +1046,31 @@ function Resolve-EdupMirrorDirectory {
 
     foreach ($AppFolder in @('EDUP', 'EDVR')) {
         $Root = Join-Path $LocalAppData $AppFolder
-        if (-not [EdAtmoVrEdupNativeHelper]::DirectoryExists($Root)) { continue }
+        if (-not [EdAtmoVrEdupNativeHelperV5]::DirectoryExists($Root)) { continue }
 
-        # 1. Check local state.ini in game directory if present
         foreach ($SubState in @('edup_install\state.ini', 'edvr_install\state.ini')) {
             $StatePath = Join-Path $OdysseyDir $SubState
-            if ([EdAtmoVrEdupNativeHelper]::FileExists($StatePath)) {
+            if ([EdAtmoVrEdupNativeHelperV5]::FileExists($StatePath)) {
                 foreach ($Line in [System.IO.File]::ReadAllLines($StatePath)) {
                     if ($Line -match '^\s*store_source\s*=\s*(.+?)\s*$') {
                         $Slug = ConvertTo-EdupSourceSlug -SourceName $Matches[1]
                         if ($Slug) {
                             $Exact = Join-Path $Root "$Leaf-$Slug"
-                            if ([EdAtmoVrEdupNativeHelper]::DirectoryExists($Exact)) { return $Exact }
+                            if ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists($Exact)) { return $Exact }
                         }
                     }
                 }
             }
         }
 
-        # 2. Store source inferred from install path (Steam / Epic / Frontier)
         if ($InferredSource) {
             $Slug = ConvertTo-EdupSourceSlug -SourceName $InferredSource
             $Hinted = Join-Path $Root "$Leaf-$Slug"
-            if ([EdAtmoVrEdupNativeHelper]::DirectoryExists($Hinted)) {
+            if ([EdAtmoVrEdupNativeHelperV5]::DirectoryExists($Hinted)) {
                 return $Hinted
             }
         }
 
-        # 3. Single unambiguous mirror directory elite-dangerous-odyssey-64-*
         $Candidates = @(Get-ChildItem -Path $Root -Directory -Filter "$Leaf-*" -ErrorAction SilentlyContinue)
         if ($Candidates.Count -eq 1) {
             return $Candidates[0].FullName
@@ -702,12 +1105,13 @@ function Get-IniKeyValue {
     return $null
 }
 
-function Set-EdupIniKeySurgical {
+function Set-IniKeySurgical {
     param(
         [string]$IniText,
         [string]$Section,
         [string]$Key,
-        [string]$Value
+        [string]$Value,
+        [string]$Separator = ' = '
     )
     $Eol = if ($IniText.Contains("`r`n")) { "`r`n" } else { "`n" }
     $HasTrailingNewline = $IniText.EndsWith("`n")
@@ -734,34 +1138,31 @@ function Set-EdupIniKeySurgical {
 
     $EscKey = [regex]::Escape($Key)
     if ($SecStart -ge 0) {
-        # 1. Update active entry in section
         for ($i = $SecStart + 1; $i -lt $SecEnd; $i++) {
             if ($Lines[$i] -match "^(\s*)$EscKey(\s*=\s*)(.*)$") {
-                $Lines[$i] = "$($Matches[1])$Key = $Value"
+                $Lines[$i] = "$($Matches[1])$Key$Separator$Value"
                 $Joined = [string]::Join($Eol, $Lines)
                 return $(if ($HasTrailingNewline) { $Joined + $Eol } else { $Joined })
             }
         }
-        # 2. If a commented-out "#key = ..." placeholder exists, insert right below it
         for ($i = $SecStart + 1; $i -lt $SecEnd; $i++) {
-            if ($Lines[$i] -match "^\s*#\s*$EscKey\s*=") {
-                $Lines.Insert($i + 1, "$Key = $Value")
+            if ($Lines[$i] -match "^\s*[#;]\s*$EscKey\s*=") {
+                $Lines.Insert($i + 1, "$Key$Separator$Value")
                 $Joined = [string]::Join($Eol, $Lines)
                 return $(if ($HasTrailingNewline) { $Joined + $Eol } else { $Joined })
             }
         }
-        # 3. Append at the end of the section
         $InsertAt = $SecEnd
         while ($InsertAt -gt ($SecStart + 1) -and [string]::IsNullOrWhiteSpace($Lines[$InsertAt - 1])) {
             $InsertAt--
         }
-        $Lines.Insert($InsertAt, "$Key = $Value")
+        $Lines.Insert($InsertAt, "$Key$Separator$Value")
     } else {
         if ($Lines.Count -gt 0 -and -not [string]::IsNullOrWhiteSpace($Lines[$Lines.Count - 1])) {
             $Lines.Add('')
         }
         $Lines.Add("[$Section]")
-        $Lines.Add("$Key = $Value")
+        $Lines.Add("$Key$Separator$Value")
     }
 
     $Result = [string]::Join($Eol, $Lines)
@@ -771,13 +1172,74 @@ function Set-EdupIniKeySurgical {
     return $Result
 }
 
+function Set-EdupIniKeySurgical {
+    param(
+        [string]$IniText,
+        [string]$Section,
+        [string]$Key,
+        [string]$Value
+    )
+    return (Set-IniKeySurgical -IniText $IniText -Section $Section -Key $Key -Value $Value -Separator ' = ')
+}
+
+function Remove-IniKeySurgical {
+    param(
+        [string]$IniText,
+        [string]$Section,
+        [string]$Key
+    )
+    $Eol = if ($IniText.Contains("`r`n")) { "`r`n" } else { "`n" }
+    $HasTrailingNewline = $IniText.EndsWith("`n")
+    $Lines = [System.Collections.Generic.List[string]]($IniText -split "\r?\n")
+    if ($HasTrailingNewline -and $Lines.Count -gt 0 -and $Lines[$Lines.Count - 1] -eq '') {
+        $Lines.RemoveAt($Lines.Count - 1)
+    }
+
+    $SecStart = -1
+    $SecEnd = $Lines.Count
+    for ($i = 0; $i -lt $Lines.Count; $i++) {
+        $Trimmed = $Lines[$i].Trim()
+        if (-not $Trimmed.StartsWith('#') -and -not $Trimmed.StartsWith(';') -and $Trimmed -match '^\[([^\]]+)\]') {
+            if ($SecStart -lt 0) {
+                if ($Matches[1].Trim() -ieq $Section) {
+                    $SecStart = $i
+                }
+            } else {
+                $SecEnd = $i
+                break
+            }
+        }
+    }
+
+    if ($SecStart -lt 0) { return $IniText }
+
+    $EscKey = [regex]::Escape($Key)
+    $Removed = $false
+    for ($i = $SecEnd - 1; $i -gt $SecStart; $i--) {
+        if ($Lines[$i] -match "^\s*$EscKey\s*=") {
+            $Lines.RemoveAt($i)
+            $Removed = $true
+        }
+    }
+    if (-not $Removed) { return $IniText }
+
+    $Joined = [string]::Join($Eol, $Lines)
+    return $(if ($HasTrailingNewline) { $Joined + $Eol } else { $Joined })
+}
+
 function Test-KillerTofuDllState {
     param([byte[]]$DllBytes)
 
-    $Sha = [EdAtmoVrEdupNativeHelper]::ComputeSha256Bytes($DllBytes)
+    $Sha = [EdAtmoVrEdupNativeHelperV5]::ComputeSha256Bytes($DllBytes)
     if ($Sha -eq $script:Edhm2dMigotoDllSha256) {
         return [PSCustomObject]@{
             State  = 'Edhm2dMigoto'
+            Sha256 = $Sha
+        }
+    }
+    if ($Sha -eq $script:EdhmOrigDllSha256) {
+        return [PSCustomObject]@{
+            State  = 'OriginalEdhm23'
             Sha256 = $Sha
         }
     }
@@ -794,10 +1256,9 @@ function Test-KillerTofuDllState {
     }
 
     if ($HasContext -and (Test-ByteSliceEquals -Buffer $DllBytes -Offset $script:PePatchOffset -Expected $script:PeNewBranchBytes)) {
-        # Cross-check: reverting the 6 patched bytes must produce the exact original SHA-256!
         $VerifyCopy = [byte[]]$DllBytes.Clone()
         [Array]::Copy($script:PeOrigBranchBytes, 0, $VerifyCopy, $script:PePatchOffset, $script:PeOrigBranchBytes.Length)
-        $RevertedSha = [EdAtmoVrEdupNativeHelper]::ComputeSha256Bytes($VerifyCopy)
+        $RevertedSha = [EdAtmoVrEdupNativeHelperV5]::ComputeSha256Bytes($VerifyCopy)
         if ($RevertedSha -eq $script:EdAtmoOrigDllSha256) {
             return [PSCustomObject]@{
                 State  = 'PatchedKillerTofu'
@@ -820,7 +1281,7 @@ function ConvertTo-PatchedKillerTofuDllBytes {
         return ,$OrigBytes
     }
     if ($Info.State -ne 'OriginalKillerTofu') {
-        throw "Unexpected DLL state during patching ($($Info.State), SHA-256: $($Info.Sha256)). Expected ED Atmospheres 2026.12.23.1 ($script:EdAtmoOrigDllSha256)."
+        throw "Unexpected DLL state during patching ($($Info.State), SHA-256: $($Info.Sha256)). Expected ED Atmospheres 3DMigoto DLL ($script:EdAtmoOrigDllSha256)."
     }
 
     $Patched = [byte[]]$OrigBytes.Clone()

@@ -25,19 +25,23 @@ SOFTWARE.
 THIRD-PARTY NOTICES & DISCLAIMER
 
 This repository distributes only original patch scripts, documentation, and
-minimal clean-room delta patch definitions (`patches/*.delta.json`). It does
-not redistribute any executables, DLLs, shaders, textures, or original files
-from Elite Dangerous, ED Atmospheres, or ED Unofficial Patch (ED-UP). Users
+minimal clean-room delta patch definitions (`patches/*.delta.json` and
+`patches/EDHM/*.delta.json`). It does not redistribute any executables, DLLs,
+shaders, textures, or original files from Elite Dangerous, ED Atmospheres,
+Elite Dangerous HUD Mod (EDHM), EDHM_UI, or ED Unofficial Patch (ED-UP). Users
 must obtain and install the respective mods and the base game separately from
 their official sources.
 
 Acknowledgements:
-- ED Atmospheres by KillerTofu (required target installation, version 2026.12.23.1).
+- ED Atmospheres by KillerTofu (supports standalone version 2026.12.23.1 and
+  EDHM experimental build 2026.12.23.2).
+- Elite Dangerous HUD Mod (EDHM) by psychicEgg & Fred89210, and EDHM_UI by
+  Blue Mystic.
 - ED Unofficial Patch (ED-UP) by characterecho-sean (MIT License).
 - 3Dmigoto by Bo3b, DarkStarSword, and contributors.
 
 This project is an independent, unofficial community compatibility tool and is
 not affiliated with, endorsed by, or supported by Frontier Developments plc,
-KillerTofu, or the ED Unofficial Patch authors. "Elite Dangerous" and "Elite
-Dangerous: Odyssey" are trademarks or registered trademarks of Frontier
-Developments plc.
+KillerTofu, the EDHM / EDHM_UI authors, or the ED Unofficial Patch authors.
+"Elite Dangerous" and "Elite Dangerous: Odyssey" are trademarks or registered
+trademarks of Frontier Developments plc.
