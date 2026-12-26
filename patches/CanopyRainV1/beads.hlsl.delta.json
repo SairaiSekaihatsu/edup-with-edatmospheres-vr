@@ -1,0 +1,63 @@
+{
+  "SchemaVersion": 1,
+  "TargetRelativePath": "Products/elite-dangerous-odyssey-64/CanopyRainV1/beads.hlsl",
+  "OriginalLineCount": 79,
+  "OriginalSha256": "A0FFB102BDD0D6340B13DAA0C5D80D27D6FBF97C697C6FF51D6815BE7FCF905D",
+  "PatchedSha256": "916F4137B3E13472361D9AEA390E4800F48208E69BD45A58F42BAC2E82B6A9A2",
+  "InsertEol": "CRLF",
+  "HunkCount": 5,
+  "Hunks": [
+    {
+      "StartIndex": 12,
+      "DeleteCount": 2,
+      "OrigSliceGuard": "477CDA2DA566BD44",
+      "InsertLines": [
+        "float3 atmoToWorld(float3 v){",
+        " float l0=dot(A[19].xyz,A[19].xyz),l1=dot(A[20].xyz,A[20].xyz),l2=dot(A[21].xyz,A[21].xyz);",
+        " if(l0>1e-20 && l1>1e-20 && l2>1e-20){",
+        "  float3 ax0=A[19].xyz*rsqrt(l0),ax1=A[20].xyz*rsqrt(l1),ax2=A[21].xyz*rsqrt(l2);",
+        "  return ax0*v.x+ax1*v.y+ax2*v.z;",
+        " }",
+        " return float3(dot(M[9].xyz,v),dot(M[10].xyz,v),dot(M[11].xyz,v));"
+      ]
+    },
+    {
+      "StartIndex": 22,
+      "DeleteCount": 1,
+      "OrigSliceGuard": "1C5BA76F5EFECE58",
+      "InsertLines": [
+        " bool same=stamp.w==17342 && stamp.y==A[31].z && stamp.z==A[31].w && t>=stamp.x && t-stamp.x<.60;"
+      ]
+    },
+    {
+      "StartIndex": 42,
+      "DeleteCount": 4,
+      "OrigSliceGuard": "0A947820EEE0E9AA",
+      "InsertLines": [
+        "  float3 worldUp=atmoToWorld(up);",
+        "  worldUp=dot(worldUp,worldUp)>1e-12?normalize(worldUp):float3(0,1,0);",
+        "  float3 flow=atmoToWorld(wind-up*15.-velocity);",
+        "  float3 worldVel=atmoToWorld(velocity);",
+        "  if(!all(isfinite(flow)))flow=-worldUp*15.;",
+        "  if(!all(isfinite(worldVel)))worldVel=0;"
+      ]
+    },
+    {
+      "StartIndex": 50,
+      "DeleteCount": 1,
+      "OrigSliceGuard": "8EDEE515695E441C",
+      "InsertLines": [
+        "  if(k.x==0)Water[k]=float4(t,A[31].zw,17342.);"
+      ]
+    },
+    {
+      "StartIndex": 53,
+      "DeleteCount": 0,
+      "OrigSliceGuard": "E3B0C44298FC1C14",
+      "InsertLines": [
+        "  else if(k.x==3)Water[k]=float4(worldUp,0);",
+        "  else if(k.x==4)Water[k]=float4(worldVel,speed);"
+      ]
+    }
+  ]
+}

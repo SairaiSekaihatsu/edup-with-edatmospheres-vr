@@ -1,0 +1,39 @@
+{
+  "SchemaVersion": 1,
+  "TargetRelativePath": "Products/elite-dangerous-odyssey-64/ModVersions/VersionSwitch/d5a870699d9c4453/WeatherV1/camera-motion-ps.hlsl",
+  "OriginalLineCount": 71,
+  "OriginalSha256": "DE37528E20FFD02EC045DC59453771C9B697C7BB6F3F70E27E464DAA67C9F2A1",
+  "PatchedSha256": "A8D2A148A991810A491E41C022430CAFD10ADC51C49F340D67AF3FBFB054BD3C",
+  "InsertEol": "LF",
+  "HunkCount": 3,
+  "Hunks": [
+    {
+      "StartIndex": 39,
+      "DeleteCount": 2,
+      "OrigSliceGuard": "9014E84EAEB0C6F2",
+      "InsertLines": [
+        "    if(dt>=0 && dt<.001 && sameBody && cosAngle>-.50 && length(shift)<1)",
+        "        return field==1 ? float4(0,0,0,1) : PriorMotion.Load(int3(field,0,0));"
+      ]
+    },
+    {
+      "StartIndex": 43,
+      "DeleteCount": 2,
+      "OrigSliceGuard": "E2358B2D0A91F7E3",
+      "InsertLines": [
+        "    if(dt<.001 || dt>.5 || !sameBody || !(cosAngle>-.50) ||",
+        "       !(length(shift)<max(32,elapsed*2000)))return field==2?float4(phase,1):(field==1?float4(0,0,0,1):0);"
+      ]
+    },
+    {
+      "StartIndex": 63,
+      "DeleteCount": 7,
+      "OrigSliceGuard": "220854427493739B",
+      "InsertLines": [
+        "    if(field==5)return float4(translated?0:min(idle.x+dt,.5),min(idle.y+dt,.5),0,1);",
+        "    // VR head rotation must not inject synthetic camera-shutter angular velocity into 3D world rain.",
+        "    return float4(0,0,0,1);"
+      ]
+    }
+  ]
+}

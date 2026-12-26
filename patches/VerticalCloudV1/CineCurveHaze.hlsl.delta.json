@@ -1,0 +1,25 @@
+{
+  "SchemaVersion": 1,
+  "TargetRelativePath": "Products/elite-dangerous-odyssey-64/VerticalCloudV1/CineCurveHaze.hlsl",
+  "OriginalLineCount": 951,
+  "OriginalSha256": "851AB5385C9F29AB0E633741E307F5B5A5FC503610346EADDCB4CA3FFF7D3ABB",
+  "PatchedSha256": "8CFB37356591F2C52CCFF844DEA419422A8CC29ED46833F77B220FDDF32AF0E2",
+  "InsertEol": "CRLF",
+  "HunkCount": 1,
+  "Hunks": [
+    {
+      "StartIndex": 745,
+      "DeleteCount": 4,
+      "OrigSliceGuard": "AF59CD1DE294FC7F",
+      "InsertLines": [
+        " // Reconstruct the active eye's camera-space ray directly from worldRay and A[276..278]",
+        " // so asymmetric VR stereo frustums never inherit the opposite eye's NDC offset S[4].x.",
+        " float3 shadowRay=float3(dot(worldRay,A[276].xyz),dot(worldRay,A[277].xyz),forward)*1000.0;",
+        " if(!(dot(A[276].xyz,A[276].xyz)>.5&&dot(A[277].xyz,A[277].xyz)>.5)){",
+        "  shadowRay=S[1].xyz*ndc.x+S[2].xyz*ndc.y+S[4].xyz;",
+        "  shadowRay*=forward*1000.0/max(shadowRay.z,1e-6);",
+        " }"
+      ]
+    }
+  ]
+}

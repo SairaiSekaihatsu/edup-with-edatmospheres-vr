@@ -1,0 +1,36 @@
+# =============================================================================
+# Lokales Referenz- und Analysematerial (nicht Teil des Patch-Repositories)
+# =============================================================================
+/ED-Atmospheres-2026.12.23.1-Windows-x64/
+/ed-unofficial-patch/
+/_ED_Atmospheres_VR_Patch_Package/
+/_Backup_ED_Atmospheres_Original/
+/files/
+/ed-up-launcher.exe
+/edup-install-log.txt
+/mod-conflict.png
+/mod-confict.png
+
+# =============================================================================
+# Kompilierte Shader-Binaries, Backups & Laufzeit-/Log-Dateien
+# =============================================================================
+*.8000.bin
+*.bin
+*.bak
+*.orig
+*.tmp
+*.log
+vr_edup_patch_meta.json
+
+# =============================================================================
+# Windows-, Editor- & Tooling-Artefakte
+# =============================================================================
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.vs/
+.vscode/
+.idea/
+__pycache__/
+*.pyc

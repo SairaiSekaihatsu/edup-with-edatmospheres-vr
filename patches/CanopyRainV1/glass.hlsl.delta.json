@@ -1,0 +1,70 @@
+{
+  "SchemaVersion": 1,
+  "TargetRelativePath": "Products/elite-dangerous-odyssey-64/CanopyRainV1/glass.hlsl",
+  "OriginalLineCount": 117,
+  "OriginalSha256": "21B50514A7C7AAF078B829CD8FF0FC393D68AEB4B2F513BBD77FF8781AEC0190",
+  "PatchedSha256": "B3D09DBDD6C3D2CE9B124D41574777A83D7302C6A0705C6EA83B1663EC0C3DAD",
+  "InsertEol": "CRLF",
+  "HunkCount": 4,
+  "Hunks": [
+    {
+      "StartIndex": 71,
+      "DeleteCount": 1,
+      "OrigSliceGuard": "D7E3962C190B5822",
+      "InsertLines": [
+        " if(w<4||h<4||v.pos.x>=float(w)||v.pos.y>=float(h))return 0;"
+      ]
+    },
+    {
+      "StartIndex": 77,
+      "DeleteCount": 3,
+      "OrigSliceGuard": "9AC5BB2C023AEA4E",
+      "InsertLines": [
+        " float3 worldFlow=Water.Load(int3(2,64,0)).xyz;",
+        " float3 worldUp=Water.Load(int3(3,64,0)).xyz;",
+        " float4 velData=Water.Load(int3(4,64,0));",
+        " if(dot(worldUp,worldUp)<.25)worldUp=float3(0,1,0);",
+        " float3 n=dot(v.n,v.n)>1.e-12?normalize(v.n):float3(0,1,0);",
+        " float3 effFlow=worldFlow;",
+        " if(velData.w>1. && dot(v.p,v.p)>1.e-8){",
+        "  float3 eyeRay=normalize(v.p);",
+        "  float3 vDir=velData.xyz/velData.w;",
+        "  float fwd=max(0.,dot(eyeRay,vDir));",
+        "  effFlow+=(eyeRay-vDir*dot(eyeRay,vDir))*(fwd*velData.w*.35);",
+        " }",
+        " float3 flowTan=effFlow-n*dot(n,effFlow);",
+        " if(dot(flowTan,flowTan)<1.e-6)flowTan=effFlow;",
+        " float3 px3=ddx(v.p),py3=ddy(v.p);",
+        " float pNorm2=dot(px3,px3)+dot(py3,py3);",
+        " float invP=rsqrt(max(pNorm2,1.e-18));",
+        " float3 ux=px3*invP,uy=py3*invP;",
+        " float a00=dot(ux,ux)+1.e-5,a01=dot(ux,uy),a11=dot(uy,uy)+1.e-5;",
+        " float rhsX=dot(ux,flowTan),rhsY=dot(uy,flowTan);",
+        " float2 screenFlow=float2(a11*rhsX-a01*rhsY,a00*rhsY-a01*rhsX);",
+        " float2 dir=safeDir(dx*screenFlow.x+dy*screenFlow.y);",
+        " float upRhsX=dot(ux,worldUp),upRhsY=dot(uy,worldUp);",
+        " float2 skyScreen=float2(a11*upRhsX-a01*upRhsY,a00*upRhsY-a01*upRhsX);",
+        " float2 skyDir=dot(skyScreen,skyScreen)>1.e-10?normalize(skyScreen):float2(0,-1);",
+        " float2 skyRight=float2(-skyDir.y,skyDir.x);"
+      ]
+    },
+    {
+      "StartIndex": 103,
+      "DeleteCount": 1,
+      "OrigSliceGuard": "CEFEE3A9CE6E3E59",
+      "InsertLines": [
+        " float nRight=dot(normal,skyRight),nSky=dot(normal,skyDir);",
+        " float2 domeStep=(skyRight*(nRight*10.)+skyDir*(22.-nSky*13.))*px;",
+        " float3 dome=bilinear(v.pos.xy+domeStep,int2(w,h));"
+      ]
+    },
+    {
+      "StartIndex": 105,
+      "DeleteCount": 1,
+      "OrigSliceGuard": "AAA5EBE28E400559",
+      "InsertLines": [
+        " float2 light=safeDir(skyRight*(-.48+.09*(screen.x-.5))+skyDir*(.86-.09*(screen.y-.5)));"
+      ]
+    }
+  ]
+}

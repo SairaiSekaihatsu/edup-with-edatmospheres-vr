@@ -1,0 +1,13 @@
+# Deterministische Zeilenenden fuer das Windows-Patch-Paket
+* text=auto
+
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+*.psd1 text eol=crlf
+*.psm1 text eol=crlf
+*.ini  text eol=crlf
+
+*.hlsl text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
