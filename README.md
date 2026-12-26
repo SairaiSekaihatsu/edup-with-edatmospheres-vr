@@ -139,7 +139,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\src\Uninstall-VR-EDUP-Pat
 - `patches\EDHM\Atmospheres.ini.delta.json` — SHA-256-guarded clean-room VR & flat-compatible delta patch for *ED Atmospheres EDHM (`2026.12.23.2`)* (`+320` `IniParams` isolated)
 - `patches\d3dx.ini.delta.json` — SHA-256-guarded clean-room delta patch for *ED Atmospheres Standalone (`2026.12.23.1`)*
 - `patches\CanopyRainV1\*`, `patches\VerticalCloudV1\*`, `patches\WeatherV1\*` — Shared SHA-256-guarded clean-room delta patches for the 13 VR & flat-compatible HLSL shaders
-- `docs\conflict-analysis.md` — Deep-dive technical analysis of all D3D11, VR/2D, ED-UP, and EDHM Experimental incompatibilities and fixes
+- `docs\conflict-analysis.md` — Deep-dive technical analysis of all D3D11, VR/2D, ED-UP, and EDHM Experimental incompatibilities and fixes ([conflict-analysis.md](docs/conflict-analysis.md))
+- `CHANGELOG.md` — Release history following Keep a Changelog & Semantic Versioning ([CHANGELOG.md](CHANGELOG.md))
 - `LICENSE` — MIT License for this repository's scripts & delta specs plus third-party notices
 
 ---
