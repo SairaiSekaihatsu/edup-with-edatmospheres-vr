@@ -1,0 +1,1914 @@
+{
+    "SchemaVersion":  1,
+    "TargetRelativePath":  "Products/elite-dangerous-odyssey-64/EDHM-ini/3rdPartyMods/Atmospheres.ini",
+    "OriginalLineCount":  11991,
+    "OriginalSha256":  "F28A0829B2FFB4E0A5245012D6831179121AE6FD9250BA2242622D1F0B4CE17C",
+    "PatchedSha256":  "FF82480780821D642F8995F6450DA29A620C8FC76B967B568E391209361A2EE4",
+    "InsertEol":  "LF",
+    "HunkCount":  167,
+    "Hunks":  [
+                  {
+                      "StartIndex":  310,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "; --- VR Dual-Eye State Tracking ---",
+                                          "global $ed4_eye_index = 0",
+                                          "global $ed4_eye_done_count = 0",
+                                          "global $ed4_eye_sky_w = 0",
+                                          "global $ed4_eye_sky_h = 0",
+                                          "global $ed4_eye_scene_w = 0",
+                                          "global $ed4_eye_scene_h = 0",
+                                          "global $ed4_frame_max_w = 0",
+                                          "global $ed4_frame_max_h = 0",
+                                          "global $ed4_frame_max_area = 0",
+                                          "global $ed4_cand_sky_w = 0",
+                                          "global $ed4_cand_sky_h = 0",
+                                          "global $ed4_sky_target_valid = 0",
+                                          "global $ed4_eye1_terrain_started = 0",
+                                          "global $ed4_eye1_terrain_cb_copied = 0",
+                                          "global $ed4_eye1_shadow_started = 0",
+                                          "global $ed4_terrain_shadow_r_ready = 0",
+                                          "global $ed4_shadow_deferred_both = 0",
+                                          "global $ed4_atmo_seen = 0",
+                                          "global $ed4_camera_light_done = 0",
+                                          "global $ed4_weather_col_done = 0",
+                                          "global $ed4_ocean_probe_done = 0",
+                                          "global $ed4_shelter_done = 0",
+                                          "global $ed4_strike_chosen = 0",
+                                          "; --- Right-Eye (Eye 1) Temporal Cloud State ---",
+                                          "global $ed4_ct_r_phase = 0",
+                                          "global $ed4_ct_r_valid = 0",
+                                          "global $ed4_ct_r_written = 0",
+                                          "global $ed4_ct_r_time = 0",
+                                          "global $ed4_ct_r_atmosphere_preset = 0",
+                                          "global $ed4_ct_r_deck_mode = 0",
+                                          "global $ed4_ct_r_cloud_shadows = 0",
+                                          "global $ed4_ct_r_weather_seed = 0",
+                                          "global $ed4_ct_r_weather_random = 0",
+                                          "global $ed4_ct_r_fog_mode = 0",
+                                          "global $ed4_active_ct_phase = 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  451,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_ct_r_valid = 0",
+                                          "$ed4_ct_r_written = 0",
+                                          "$ed4_ct_r_time = 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  625,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_ct_r_valid = $ed4_ct_r_written",
+                                          "$ed4_ct_r_written = 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  794,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "C687D68FEF30EF58",
+                      "InsertLines":  [
+                                          "$ed4_atmo_previous = $ed4_atmo_seen",
+                                          "if $ed4_frame_max_area \u003e 300000 \u0026\u0026 ($ed4_frame_max_w != $ed4_eye_scene_w || $ed4_frame_max_h != $ed4_eye_scene_h)",
+                                          "$ed4_eye_scene_w = $ed4_frame_max_w",
+                                          "$ed4_eye_scene_h = $ed4_frame_max_h",
+                                          "$ed4_eye_sky_w = 0",
+                                          "$ed4_eye_sky_h = 0",
+                                          "else if $ed4_frame_max_area \u003e 300000 \u0026\u0026 $ed4_atmo_seen == 0",
+                                          "$ed4_eye_sky_w = 0",
+                                          "$ed4_eye_sky_h = 0",
+                                          "endif",
+                                          "$ed4_frame_max_w = 0",
+                                          "$ed4_frame_max_h = 0",
+                                          "$ed4_frame_max_area = 0",
+                                          "$ed4_cand_sky_w = 0",
+                                          "$ed4_cand_sky_h = 0",
+                                          "$ed4_sky_target_valid = 0",
+                                          "$ed4_atmo_seen = 0",
+                                          "$ed4_eye_index = 0",
+                                          "$ed4_eye_done_count = 0",
+                                          "$ed4_eye1_terrain_started = 0",
+                                          "$ed4_eye1_terrain_cb_copied = 0",
+                                          "$ed4_eye1_shadow_started = 0",
+                                          "$ed4_camera_light_done = 0",
+                                          "$ed4_weather_col_done = 0",
+                                          "$ed4_ocean_probe_done = 0",
+                                          "$ed4_shelter_done = 0",
+                                          "$ed4_strike_chosen = 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  801,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_terrain_shadow_r_ready = 0",
+                                          "$ed4_shadow_deferred_both = 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  873,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "[ResourceFogTerrainShadowR]",
+                                          "",
+                                          "",
+                                          "[ResourceFogTerrainConstantsR]",
+                                          "",
+                                          "",
+                                          "[CommandListBindEyeTerrainShadow]",
+                                          "if $ed4_eye_index == 1 \u0026\u0026 $ed4_terrain_shadow_r_ready == 1",
+                                          "ps-cb12 = reference ResourceFogTerrainConstantsR",
+                                          "ps-t102 = reference ResourceFogTerrainShadowR",
+                                          "else",
+                                          "ps-cb12 = reference ResourceFogTerrainConstants",
+                                          "ps-t102 = reference ResourceFogTerrainShadow",
+                                          "endif",
+                                          "",
+                                          ""
+                                      ]
+                  },
+                  {
+                      "StartIndex":  879,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "[CommandListTrackMainSceneRes]",
+                                          "if rt_width * rt_height \u003e 300000 \u0026\u0026 (rt_width \u003e 512 || rt_height \u003e 512)",
+                                          "if rt_width * rt_height \u003e $ed4_frame_max_area",
+                                          "$ed4_frame_max_w = rt_width",
+                                          "$ed4_frame_max_h = rt_height",
+                                          "$ed4_frame_max_area = rt_width * rt_height",
+                                          "endif",
+                                          "if $ed4_eye_scene_w == 0 || (rt_width * rt_height \u003e $ed4_eye_scene_w * $ed4_eye_scene_h)",
+                                          "$ed4_eye_scene_w = rt_width",
+                                          "$ed4_eye_scene_h = rt_height",
+                                          "$ed4_eye_sky_w = 0",
+                                          "$ed4_eye_sky_h = 0",
+                                          "endif",
+                                          "endif",
+                                          "",
+                                          "[CommandListCheckValidSkyTarget]",
+                                          "$ed4_sky_target_valid = 0",
+                                          "if $ed4_eye_scene_w == 0",
+                                          "if rt_width * rt_height \u003e= 65536 \u0026\u0026 (rt_width != rt_height || rt_width \u003e 512)",
+                                          "$ed4_sky_target_valid = 1",
+                                          "endif",
+                                          "else",
+                                          "if !(rt_width == rt_height \u0026\u0026 rt_width \u003c= 512 \u0026\u0026 ($ed4_eye_scene_w != $ed4_eye_scene_h || rt_width * 4 \u003c $ed4_eye_scene_w))",
+                                          "if rt_width \u003c= $ed4_eye_scene_w \u0026\u0026 rt_height \u003c= $ed4_eye_scene_h \u0026\u0026 rt_width * 8 \u003e= $ed4_eye_scene_w - 16 \u0026\u0026 rt_height * 8 \u003e= $ed4_eye_scene_h - 16",
+                                          "if rt_width * $ed4_eye_scene_h \u003c= rt_height * $ed4_eye_scene_w + ($ed4_eye_scene_w + $ed4_eye_scene_h) * 4 \u0026\u0026 rt_height * $ed4_eye_scene_w \u003c= rt_width * $ed4_eye_scene_h + ($ed4_eye_scene_w + $ed4_eye_scene_h) * 4",
+                                          "$ed4_sky_target_valid = 1",
+                                          "endif",
+                                          "endif",
+                                          "endif",
+                                          "endif",
+                                          "",
+                                          "[CommandListBeginEye1Atmosphere]",
+                                          "$ed4_eye_index = 1",
+                                          "$ed4_fog_ready = 0",
+                                          "$ed4_fog_depth_ready = 0",
+                                          "$ed4_fog_done = 0",
+                                          "$ed4_ocean_drawn = 0",
+                                          "$ed4_ocean_air_depth_ready = 0",
+                                          "$ed4_native_airlight_ready = 0",
+                                          "$ed4_diag_glass = 0",
+                                          "$ed4_diag_flare = 0",
+                                          "$ed4_diagnativedirectatmosphere = 0",
+                                          "$ed4_diagnativeresolve = 0",
+                                          "$ed4_diagbeforecockpit = 0",
+                                          "$ed4_diaglateparticles = 0",
+                                          ""
+                                      ]
+                  },
+                  {
+                      "StartIndex":  882,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "run = CommandListCheckValidSkyTarget",
+                                          "if $ed4_sky_target_valid == 1",
+                                          "if $ed4_eye_done_count == 1 \u0026\u0026 $ed4_eye_index == 0 \u0026\u0026 ($ed4_eye_scene_w == 0 || rt_width \u003c $ed4_eye_scene_w || $ed4_eye1_terrain_started == 1 || $ed4_eye1_shadow_started == 1 || $ed4_diag_glass \u003e 0 || $ed4_diag_prepost == 1 || $ed4_diag_bloom == 1 || $ed4_diag_tonemap == 1)",
+                                          "run = CommandListBeginEye1Atmosphere",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  883,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_cand_sky_w = rt_width",
+                                          "$ed4_cand_sky_h = rt_height"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  888,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "24943103FD75B0DA",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 0 \u0026\u0026 ($climate_mode == 3 || ($climate_mode == 4 \u0026\u0026 $planet_preset == 3) || ($climate_mode == 4 \u0026\u0026 $planet_preset == 4)) \u0026\u0026 (time \u003c $earth_profile_last || time - $earth_profile_last \u003e= 0.25)"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  898,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "2DA840E15A2E21CC",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 0 \u0026\u0026 $climate_mode == 2 \u0026\u0026 $ed4_ocean_height == 4"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  908,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_atmo_seen = 1"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  929,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "else if $ed4_atmosphere_test == 1",
+                                          "handling = skip",
+                                          "run = CustomShaderNativeAtmosphereBoost",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  942,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "run = CommandListCheckValidSkyTarget",
+                                          "if $ed4_sky_target_valid == 1",
+                                          "if $ed4_eye_done_count == 1 \u0026\u0026 $ed4_eye_index == 0 \u0026\u0026 ($ed4_eye_scene_w == 0 || rt_width \u003c $ed4_eye_scene_w || $ed4_eye1_terrain_started == 1 || $ed4_eye1_shadow_started == 1 || $ed4_diag_glass \u003e 0 || $ed4_diag_prepost == 1 || $ed4_diag_bloom == 1 || $ed4_diag_tonemap == 1)",
+                                          "run = CommandListBeginEye1Atmosphere",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  943,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_cand_sky_w = rt_width",
+                                          "$ed4_cand_sky_h = rt_height"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  948,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "24943103FD75B0DA",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 0 \u0026\u0026 ($climate_mode == 3 || ($climate_mode == 4 \u0026\u0026 $planet_preset == 3) || ($climate_mode == 4 \u0026\u0026 $planet_preset == 4)) \u0026\u0026 (time \u003c $earth_profile_last || time - $earth_profile_last \u003e= 0.25)"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  958,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "2DA840E15A2E21CC",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 0 \u0026\u0026 $climate_mode == 2 \u0026\u0026 $ed4_ocean_height == 4"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  968,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_atmo_seen = 1"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  985,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "handling = skip",
+                                          "run = CustomShaderNativeAtmosphereVariantBoost",
+                                          "endif",
+                                          "else if $ed4_atmosphere_test == 1"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1015,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "run = CommandListTrackMainSceneRes",
+                                          "if $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h",
+                                          "if $ed4_fog_ready == 1 \u0026\u0026 $ed4_cand_sky_w \u003e 0",
+                                          "$ed4_eye_sky_w = $ed4_cand_sky_w",
+                                          "$ed4_eye_sky_h = $ed4_cand_sky_h",
+                                          "endif",
+                                          "if $ed4_eye_done_count \u003c 2 \u0026\u0026 ($ed4_eye_done_count == 0 || $ed4_eye_index == 1)"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1021,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "4B9213A16F92D02C",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 0 \u0026\u0026 $ed4_fog_ready == 1 \u0026\u0026 $ed4_fog_mode == 3"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1088,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1092,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h \u0026\u0026 $ed4_eye_done_count \u003c 2"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1095,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_eye_done_count = $ed4_eye_done_count + 1"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1096,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "40FFEEA1599865B4",
+                      "InsertLines":  [
+                                          "endif",
+                                          "if $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h \u0026\u0026 $ed4_atmosphere_test == 1 \u0026\u0026 $ed4_fog_mode == 3 \u0026\u0026 $ed4_cloud_test == 1 \u0026\u0026 $ed4_fog_done == 1 \u0026\u0026 $ed4_fog_ready == 1 \u0026\u0026 $ed4_fog_depth_ready == 1"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1146,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "EE3970A1E21EB323",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1195,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "A73027E3887A8934",
+                      "InsertLines":  [
+                                          "if $ed4_panel_page == 14 \u0026\u0026 $panel_open == 1 \u0026\u0026 $planet_preset == 4 \u0026\u0026 ($ed4_fog_ready == 1 || $ed4_atmo_seen == 1)"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1221,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "AD8828DC04614A47",
+                      "InsertLines":  [
+                                          "if ($ed4_eye_scene_w == 0 \u0026\u0026 rt_width * rt_height \u003e 300000 \u0026\u0026 (rt_width \u003e 512 || rt_height \u003e 512)) || ($ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h)",
+                                          "if $ed4_eye_done_count \u003c 2 \u0026\u0026 $ed4_fog_mode == 3",
+                                          "if $ed4_terrain_shadow_ready == 0 \u0026\u0026 $ed4_fog_done == 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1226,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "else if $ed4_terrain_shadow_ready == 1 \u0026\u0026 $ed4_eye_done_count == 0 \u0026\u0026 $ed4_fog_done == 0 \u0026\u0026 $ed4_terrain_shadow_r_ready == 0",
+                                          "ResourceFogTerrainShadowR = reference ps-t3",
+                                          "ResourceFogTerrainConstantsR = copy ps-cb2",
+                                          "$ed4_terrain_shadow_r_ready = 1",
+                                          "$ed4_shadow_deferred_both = 1",
+                                          "x408 = 1",
+                                          "else if $ed4_terrain_shadow_ready == 1 \u0026\u0026 $ed4_eye_done_count == 1 \u0026\u0026 $ed4_shadow_deferred_both == 0 \u0026\u0026 ($ed4_eye_index == 0 || $ed4_fog_done == 0)",
+                                          "ResourceFogTerrainShadowR = reference ps-t3",
+                                          "ResourceFogTerrainConstantsR = copy ps-cb2",
+                                          "$ed4_terrain_shadow_r_ready = 1",
+                                          "x408 = 1",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1231,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1254,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_camera_light_done == 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1255,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_camera_light_done = 1",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1289,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_weather_col_done == 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1293,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif",
+                                          "$ed4_weather_col_done = 1"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1299,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_shelter_done == 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1300,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_shelter_done = 1",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1303,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_strike_chosen == 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1309,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$strike_last = time",
+                                          "$ed4_strike_chosen = 1",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1310,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "4BD82486DA3E8F2C",
+                      "InsertLines":  [
+
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1382,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "[CommandListCheckEye1Terrain]",
+                                          "if ($ed4_eye_done_count == 1 || $ed4_terrain_shadow_ready == 1) \u0026\u0026 $ed4_eye1_terrain_started == 0 \u0026\u0026 $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h",
+                                          "$ed4_eye1_terrain_started = 1",
+                                          "$ed4_eye1_terrain_cb_copied = 0",
+                                          "$ed4_grass_mask_ready = 0",
+                                          "endif",
+                                          ""
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1385,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "run = CommandListCheckEye1Terrain"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1386,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "8C9BF9A6A4E5C0CD",
+                      "InsertLines":  [
+                                          "if $ed4_weather_sunlight == 1 \u0026\u0026 $ed4_fog_mode \u003e 0 \u0026\u0026 $ed4_atmo_previous == 1 \u0026\u0026 ($ed4_terrain_frame == 0 || ($ed4_eye1_terrain_started == 1 \u0026\u0026 $ed4_eye1_terrain_cb_copied == 0)) \u0026\u0026 (($ed4_eye_scene_w == 0 \u0026\u0026 rt_width * rt_height \u003e 300000 \u0026\u0026 (rt_width \u003e 512 || rt_height \u003e 512)) || ($ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h))"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1389,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye1_terrain_started == 1",
+                                          "$ed4_eye1_terrain_cb_copied = 1",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1417,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "run = CommandListCheckEye1Terrain"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1418,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "8C9BF9A6A4E5C0CD",
+                      "InsertLines":  [
+                                          "if $ed4_weather_sunlight == 1 \u0026\u0026 $ed4_fog_mode \u003e 0 \u0026\u0026 $ed4_atmo_previous == 1 \u0026\u0026 ($ed4_terrain_frame == 0 || ($ed4_eye1_terrain_started == 1 \u0026\u0026 $ed4_eye1_terrain_cb_copied == 0)) \u0026\u0026 (($ed4_eye_scene_w == 0 \u0026\u0026 rt_width * rt_height \u003e 300000 \u0026\u0026 (rt_width \u003e 512 || rt_height \u003e 512)) || ($ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h))"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1421,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye1_terrain_started == 1",
+                                          "$ed4_eye1_terrain_cb_copied = 1",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1466,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "DD843AB4EF2B0F37",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1470,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "FBBA0E51BD20E90A",
+                      "InsertLines":  [
+
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1473,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "$ed4_ct_r_phase = 1 - $ed4_ct_r_phase",
+                                          "$ed4_active_ct_phase = $ed4_ct_r_phase",
+                                          "x399 = $ed4_ct_r_phase",
+                                          "y399 = $ed4_ct_r_valid == 1 \u0026\u0026 $ed4_ct_r_written == 0 \u0026\u0026 time \u003e= $ed4_ct_r_time \u0026\u0026 time - $ed4_ct_r_time \u003c 0.25 \u0026\u0026 $ed4_ct_r_atmosphere_preset == $ed4_atmosphere_preset \u0026\u0026 $ed4_ct_r_deck_mode == $ed4_deck_mode \u0026\u0026 $ed4_ct_r_cloud_shadows == $ed4_cloud_shadows \u0026\u0026 $ed4_ct_r_weather_seed == $ed4_weather_seed \u0026\u0026 $ed4_ct_r_weather_random == $ed4_weather_random \u0026\u0026 $ed4_ct_r_fog_mode == $ed4_fog_mode",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1474,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_active_ct_phase = $ed4_ct_phase"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1476,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1479,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "ps-t112 = reference ResourceCAChoiceR",
+                                          "vs-t112 = reference ResourceCAChoiceR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1481,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1487,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "47C130E6BED8BE12",
+                      "InsertLines":  [
+                                          "if $ed4_active_ct_phase == 1"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1592,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "ResourceCAPastR = copy ResourceCAChoiceR",
+                                          "ResourceCTOldAirR = copy ps-cb10",
+                                          "ResourceCTOldCameraR = copy ps-cb11",
+                                          "$ed4_ct_r_time = time",
+                                          "$ed4_ct_r_written = 1",
+                                          "$ed4_ct_r_atmosphere_preset = $ed4_atmosphere_preset",
+                                          "$ed4_ct_r_deck_mode = $ed4_deck_mode",
+                                          "$ed4_ct_r_cloud_shadows = $ed4_cloud_shadows",
+                                          "$ed4_ct_r_weather_seed = $ed4_weather_seed",
+                                          "$ed4_ct_r_weather_random = $ed4_weather_random",
+                                          "$ed4_ct_r_fog_mode = $ed4_fog_mode",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1603,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1841,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "ResourceCTSavecb9 = reference ps-cb9",
+                                          "if $ed4_eye_index == 1",
+                                          "ps-cb8 = reference ResourceCTOldAirR",
+                                          "ps-cb9 = reference ResourceCTOldCameraR",
+                                          "if $ed4_ct_r_phase == 1",
+                                          "ps-t104 = reference ResourceCTColourR",
+                                          "ps-t105 = reference ResourceCTMomentR",
+                                          "ps-t106 = reference ResourceCTOldColourR",
+                                          "ps-t107 = reference ResourceCTOldMomentR",
+                                          "else",
+                                          "ps-t104 = reference ResourceCTOldColourR",
+                                          "ps-t105 = reference ResourceCTOldMomentR",
+                                          "ps-t106 = reference ResourceCTColourR",
+                                          "ps-t107 = reference ResourceCTMomentR",
+                                          "endif",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1842,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "EA27E4E5AF400044",
+                      "InsertLines":  [
+
+                                      ]
+                  },
+                  {
+                      "StartIndex":  1854,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  2245,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "F87F6C9F4F7A539B",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  2268,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_ocean_probe_done == 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  2269,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_ocean_probe_done = 1",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  2837,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "C11E90D87D7A18AF",
+                      "InsertLines":  [
+                                          "if $ed_mod_enabled \u0026\u0026 $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  2889,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h \u0026\u0026 $ed4_eye_done_count \u003c 2 \u0026\u0026 $ed4_atmosphere_test == 1 \u0026\u0026 $ed4_fog_ready == 1 \u0026\u0026 $ed4_fog_depth_ready == 1 \u0026\u0026 $ed4_fog_done == 0",
+                                          "run = CommandListChooseFog",
+                                          "$ed4_fog_done = 1",
+                                          "$ed4_eye_done_count = $ed4_eye_done_count + 1",
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3040,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "C11E90D87D7A18AF",
+                      "InsertLines":  [
+                                          "if $ed_mod_enabled \u0026\u0026 $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3049,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "29614457DD2F5793",
+                      "InsertLines":  [
+                                          "if $ed_mod_enabled \u0026\u0026 $ed4_diag_glass \u003c 2 \u0026\u0026 $ed4_atmosphere_test == 1 \u0026\u0026 $ed4_fog_done == 1 \u0026\u0026 $ed4_snow_motion_done == 1 \u0026\u0026 ($ed4_precip == 1 || $ed4_precip == 3)"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3069,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "A1B4C121FDB48249",
+                      "InsertLines":  [
+                                          "if $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h \u0026\u0026 $ed4_atmosphere_test == 1 \u0026\u0026 $ed4_fog_done == 1 \u0026\u0026 $ed4_diag_glass \u003c 2"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3170,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "run = CommandListCheckEye1Terrain"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3183,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "run = CommandListCheckEye1Terrain"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3865,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if ($ed4_eye_scene_w == 0 \u0026\u0026 rt_width * rt_height \u003e 300000 \u0026\u0026 (rt_width \u003e 512 || rt_height \u003e 512)) || ($ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h)"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3871,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3875,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "0C69ECFD8CA703B0",
+                      "InsertLines":  [
+                                          "if $ed4_grass_test == 1 \u0026\u0026 $ed4_grass_mask_ready == 1 \u0026\u0026 (($ed4_eye_scene_w == 0 \u0026\u0026 rt_width * rt_height \u003e 300000 \u0026\u0026 (rt_width \u003e 512 || rt_height \u003e 512)) || ($ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h))"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3893,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "0C69ECFD8CA703B0",
+                      "InsertLines":  [
+                                          "if $ed4_grass_test == 1 \u0026\u0026 $ed4_grass_mask_ready == 1 \u0026\u0026 (($ed4_eye_scene_w == 0 \u0026\u0026 rt_width * rt_height \u003e 300000 \u0026\u0026 (rt_width \u003e 512 || rt_height \u003e 512)) || ($ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h))"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  3911,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "0C69ECFD8CA703B0",
+                      "InsertLines":  [
+                                          "if $ed4_grass_test == 1 \u0026\u0026 $ed4_grass_mask_ready == 1 \u0026\u0026 (($ed4_eye_scene_w == 0 \u0026\u0026 rt_width * rt_height \u003e 300000 \u0026\u0026 (rt_width \u003e 512 || rt_height \u003e 512)) || ($ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h))"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5437,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "EE3970A1E21EB323",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5501,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "[ResourceCTColourR]",
+                                          "type = Texture2D",
+                                          "width = 480",
+                                          "height = 540",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R16G16B16A16_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceCTMomentR]",
+                                          "type = Texture2D",
+                                          "width = 480",
+                                          "height = 540",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceCTOldColourR]",
+                                          "type = Texture2D",
+                                          "width = 480",
+                                          "height = 540",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R16G16B16A16_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceCTOldMomentR]",
+                                          "type = Texture2D",
+                                          "width = 480",
+                                          "height = 540",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceCTOldAirR]",
+                                          "",
+                                          "",
+                                          "[ResourceCTOldCameraR]",
+                                          "",
+                                          "",
+                                          "[ResourceCAChoiceR]",
+                                          "type = Texture2D",
+                                          "width = 1",
+                                          "height = 1",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource unordered_access",
+                                          "",
+                                          "[ResourceCAPastR]",
+                                          "bind_flags = shader_resource",
+                                          ""
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5519,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceCTColourR",
+                                          "o1 = ResourceCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5521,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5587,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "3EBB921AF06E961A",
+                      "InsertLines":  [
+
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5595,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "cs-t112 = reference ResourceCAPastR",
+                                          "cs-u0 = ResourceCAChoiceR",
+                                          "else",
+                                          "cs-t112 = reference ResourceCAPast"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5596,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5624,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceCTOldColourR",
+                                          "o1 = ResourceCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5626,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5791,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "EE3970A1E21EB323",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  5899,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "EE3970A1E21EB323",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  6810,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "EE3970A1E21EB323",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  6930,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "EE3970A1E21EB323",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  7188,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_ct_r_written = 0",
+                                          "$ed4_ct_r_valid = 0",
+                                          "$ed4_ct_r_time = -10"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  7362,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_ct_r_written = 0",
+                                          "$ed4_ct_r_valid = 0",
+                                          "$ed4_ct_r_time = -10"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  7598,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_ct_r_valid = 0",
+                                          "$ed4_ct_r_written = 0",
+                                          "$ed4_ct_r_time = 0",
+                                          "$ed4_atmo_seen = 0",
+                                          "$ed4_eye_index = 0",
+                                          "$ed4_eye_done_count = 0",
+                                          "$ed4_eye_sky_w = 0",
+                                          "$ed4_eye_sky_h = 0",
+                                          "$ed4_eye_scene_w = 0",
+                                          "$ed4_eye_scene_h = 0",
+                                          "$ed4_frame_max_w = 0",
+                                          "$ed4_frame_max_h = 0",
+                                          "$ed4_frame_max_area = 0",
+                                          "$ed4_cand_sky_w = 0",
+                                          "$ed4_cand_sky_h = 0",
+                                          "$ed4_sky_target_valid = 0",
+                                          "$ed4_eye1_terrain_started = 0",
+                                          "$ed4_eye1_terrain_cb_copied = 0",
+                                          "$ed4_eye1_shadow_started = 0",
+                                          "$ed4_camera_light_done = 0",
+                                          "$ed4_weather_col_done = 0",
+                                          "$ed4_ocean_probe_done = 0",
+                                          "$ed4_shelter_done = 0",
+                                          "$ed4_strike_chosen = 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  7612,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_terrain_shadow_r_ready = 0",
+                                          "$ed4_shadow_deferred_both = 0"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  8550,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "EE3970A1E21EB323",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  8674,
+                      "DeleteCount":  2,
+                      "OrigSliceGuard":  "EE3970A1E21EB323",
+                      "InsertLines":  [
+                                          "run = CommandListBindEyeTerrainShadow"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  8856,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceCTColourR",
+                                          "o1 = ResourceCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  8858,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  8882,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceCTOldColourR",
+                                          "o1 = ResourceCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  8884,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9191,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceCTColourR",
+                                          "o1 = ResourceCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9193,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9231,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceCTOldColourR",
+                                          "o1 = ResourceCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9233,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9538,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceCTColourR",
+                                          "o1 = ResourceCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9540,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9578,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceCTOldColourR",
+                                          "o1 = ResourceCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9580,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9803,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "E01A19887C30BAE8",
+                      "InsertLines":  [
+                                          "if $ed_mod_enabled \u0026\u0026 $ed4_eye_scene_w \u003e 0 \u0026\u0026 rt_width == $ed4_eye_scene_w \u0026\u0026 rt_height == $ed4_eye_scene_h \u0026\u0026 $ed4_diag_glass \u003c 2 \u0026\u0026 $ed4_atmosphere_test == 1 \u0026\u0026 $ed4_fog_done == 1 \u0026\u0026 $ed4_snow_motion_done == 1 \u0026\u0026 ($ed4_precip == 1 || $ed4_precip == 3)"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9819,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "$ed4_ct_r_valid = 0",
+                                          "$ed4_ct_r_written = 0",
+                                          "$ed4_ct_r_time = -10"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  9891,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "type = Texture2D",
+                                          "width = 288",
+                                          "height = 324",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQLowCTColourR]",
+                                          "type = Texture2D",
+                                          "width = 288",
+                                          "height = 324",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R16G16B16A16_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQLowCTMomentR]",
+                                          "type = Texture2D",
+                                          "width = 288",
+                                          "height = 324",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQLowCTOldColourR]",
+                                          "type = Texture2D",
+                                          "width = 288",
+                                          "height = 324",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R16G16B16A16_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQLowCTOldMomentR]"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10018,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "[ResourceGQMidCTColourR]",
+                                          "type = Texture2D",
+                                          "width = 384",
+                                          "height = 432",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R16G16B16A16_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQMidCTMomentR]",
+                                          "type = Texture2D",
+                                          "width = 384",
+                                          "height = 432",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQMidCTOldColourR]",
+                                          "type = Texture2D",
+                                          "width = 384",
+                                          "height = 432",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R16G16B16A16_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQMidCTOldMomentR]",
+                                          "type = Texture2D",
+                                          "width = 384",
+                                          "height = 432",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          ""
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10136,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "[ResourceGQUltraCTColourR]",
+                                          "type = Texture2D",
+                                          "width = 640",
+                                          "height = 720",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R16G16B16A16_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQUltraCTMomentR]",
+                                          "type = Texture2D",
+                                          "width = 640",
+                                          "height = 720",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQUltraCTOldColourR]",
+                                          "type = Texture2D",
+                                          "width = 640",
+                                          "height = 720",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R16G16B16A16_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          "",
+                                          "[ResourceGQUltraCTOldMomentR]",
+                                          "type = Texture2D",
+                                          "width = 640",
+                                          "height = 720",
+                                          "mips = 1",
+                                          "array = 1",
+                                          "msaa = 1",
+                                          "format = R32G32B32A32_FLOAT",
+                                          "bind_flags = shader_resource render_target",
+                                          ""
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10199,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "ResourceCTSavecb9 = reference ps-cb9",
+                                          "if $ed4_eye_index == 1",
+                                          "ps-cb8 = reference ResourceCTOldAirR",
+                                          "ps-cb9 = reference ResourceCTOldCameraR",
+                                          "if $ed4_ct_r_phase == 1",
+                                          "ps-t104 = reference ResourceGQLowCTColourR",
+                                          "ps-t105 = reference ResourceGQLowCTMomentR",
+                                          "ps-t106 = reference ResourceGQLowCTOldColourR",
+                                          "ps-t107 = reference ResourceGQLowCTOldMomentR",
+                                          "else",
+                                          "ps-t104 = reference ResourceGQLowCTOldColourR",
+                                          "ps-t105 = reference ResourceGQLowCTOldMomentR",
+                                          "ps-t106 = reference ResourceGQLowCTColourR",
+                                          "ps-t107 = reference ResourceGQLowCTMomentR",
+                                          "endif",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10200,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "EA27E4E5AF400044",
+                      "InsertLines":  [
+
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10212,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10252,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "ResourceCTSavecb9 = reference ps-cb9",
+                                          "if $ed4_eye_index == 1",
+                                          "ps-cb8 = reference ResourceCTOldAirR",
+                                          "ps-cb9 = reference ResourceCTOldCameraR",
+                                          "if $ed4_ct_r_phase == 1",
+                                          "ps-t104 = reference ResourceGQMidCTColourR",
+                                          "ps-t105 = reference ResourceGQMidCTMomentR",
+                                          "ps-t106 = reference ResourceGQMidCTOldColourR",
+                                          "ps-t107 = reference ResourceGQMidCTOldMomentR",
+                                          "else",
+                                          "ps-t104 = reference ResourceGQMidCTOldColourR",
+                                          "ps-t105 = reference ResourceGQMidCTOldMomentR",
+                                          "ps-t106 = reference ResourceGQMidCTColourR",
+                                          "ps-t107 = reference ResourceGQMidCTMomentR",
+                                          "endif",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10253,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "EA27E4E5AF400044",
+                      "InsertLines":  [
+
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10265,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10305,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "ResourceCTSavecb9 = reference ps-cb9",
+                                          "if $ed4_eye_index == 1",
+                                          "ps-cb8 = reference ResourceCTOldAirR",
+                                          "ps-cb9 = reference ResourceCTOldCameraR",
+                                          "if $ed4_ct_r_phase == 1",
+                                          "ps-t104 = reference ResourceGQUltraCTColourR",
+                                          "ps-t105 = reference ResourceGQUltraCTMomentR",
+                                          "ps-t106 = reference ResourceGQUltraCTOldColourR",
+                                          "ps-t107 = reference ResourceGQUltraCTOldMomentR",
+                                          "else",
+                                          "ps-t104 = reference ResourceGQUltraCTOldColourR",
+                                          "ps-t105 = reference ResourceGQUltraCTOldMomentR",
+                                          "ps-t106 = reference ResourceGQUltraCTColourR",
+                                          "ps-t107 = reference ResourceGQUltraCTMomentR",
+                                          "endif",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10306,
+                      "DeleteCount":  1,
+                      "OrigSliceGuard":  "EA27E4E5AF400044",
+                      "InsertLines":  [
+
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10318,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10351,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQLowCTColourR",
+                                          "o1 = ResourceGQLowCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10353,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10377,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQMidCTColourR",
+                                          "o1 = ResourceGQMidCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10379,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10403,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQUltraCTColourR",
+                                          "o1 = ResourceGQUltraCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10405,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10429,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQLowCTOldColourR",
+                                          "o1 = ResourceGQLowCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10431,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10455,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQMidCTOldColourR",
+                                          "o1 = ResourceGQMidCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10457,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10481,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQUltraCTOldColourR",
+                                          "o1 = ResourceGQUltraCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10483,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10507,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQLowCTColourR",
+                                          "o1 = ResourceGQLowCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10509,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10545,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQMidCTColourR",
+                                          "o1 = ResourceGQMidCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10547,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10583,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQUltraCTColourR",
+                                          "o1 = ResourceGQUltraCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10585,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10621,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQLowCTOldColourR",
+                                          "o1 = ResourceGQLowCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10623,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10659,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQMidCTOldColourR",
+                                          "o1 = ResourceGQMidCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10661,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10697,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQUltraCTOldColourR",
+                                          "o1 = ResourceGQUltraCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10699,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10735,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQLowCTColourR",
+                                          "o1 = ResourceGQLowCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10737,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10761,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQMidCTColourR",
+                                          "o1 = ResourceGQMidCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10763,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10787,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQUltraCTColourR",
+                                          "o1 = ResourceGQUltraCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10789,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10813,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQLowCTOldColourR",
+                                          "o1 = ResourceGQLowCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10815,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10839,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQMidCTOldColourR",
+                                          "o1 = ResourceGQMidCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10841,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10865,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQUltraCTOldColourR",
+                                          "o1 = ResourceGQUltraCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10867,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10891,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQLowCTColourR",
+                                          "o1 = ResourceGQLowCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10893,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10929,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQMidCTColourR",
+                                          "o1 = ResourceGQMidCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10931,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10967,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQUltraCTColourR",
+                                          "o1 = ResourceGQUltraCTMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  10969,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  11005,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQLowCTOldColourR",
+                                          "o1 = ResourceGQLowCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  11007,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  11043,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQMidCTOldColourR",
+                                          "o1 = ResourceGQMidCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  11045,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  11081,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "if $ed4_eye_index == 1",
+                                          "o0 = set_viewport ResourceGQUltraCTOldColourR",
+                                          "o1 = ResourceGQUltraCTOldMomentR",
+                                          "else"
+                                      ]
+                  },
+                  {
+                      "StartIndex":  11083,
+                      "DeleteCount":  0,
+                      "OrigSliceGuard":  "E3B0C44298FC1C14",
+                      "InsertLines":  [
+                                          "endif"
+                                      ]
+                  }
+              ]
+}

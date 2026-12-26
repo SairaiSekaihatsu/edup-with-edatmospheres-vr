@@ -1,4 +1,4 @@
-# Deterministische Zeilenenden fuer das Windows-Patch-Paket
+# Deterministic line endings for the Windows compatibility patch package
 * text=auto
 
 *.bat  text eol=crlf

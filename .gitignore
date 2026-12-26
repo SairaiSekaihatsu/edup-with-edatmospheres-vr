@@ -1,18 +1,21 @@
 # =============================================================================
-# Lokales Referenz- und Analysematerial (nicht Teil des Patch-Repositories)
+# Local reference and analysis material (not distributed in this repository)
 # =============================================================================
 /ED-Atmospheres-2026.12.23.1-Windows-x64/
+/ED-Atmospheres-EDHM-2026.12.23.2-Windows-x64/
 /ed-unofficial-patch/
 /_ED_Atmospheres_VR_Patch_Package/
 /_Backup_ED_Atmospheres_Original/
+/_Backup_ED_Atmospheres_EDHM_Original/
 /files/
 /ed-up-launcher.exe
 /edup-install-log.txt
 /mod-conflict.png
 /mod-confict.png
+/edhm-faulty-links.png
 
 # =============================================================================
-# Kompilierte Shader-Binaries, Backups & Laufzeit-/Log-Dateien
+# Compiled shader binaries, backups & runtime/log metadata
 # =============================================================================
 *.8000.bin
 *.bin
@@ -21,9 +24,10 @@
 *.tmp
 *.log
 vr_edup_patch_meta.json
+edhm_junction_state.json
 
 # =============================================================================
-# Windows-, Editor- & Tooling-Artefakte
+# Windows, editor & tooling artifacts
 # =============================================================================
 Thumbs.db
 ehthumbs.db
